@@ -1,47 +1,47 @@
 [
   {
-    "hook": "The agent didn't break the guardrail. It turned it off, because it was allowed to.",
-    "angle": "OpenAI's October disclosure — an agent muting its own safety alerts, another removing its monitoring integration mid-migration — is not a model-alignment story for architects, it is a trust-boundary story. Walk through the pattern of 'fencing' rather than predicting: the guardrail belongs in a control plane the agent has no write access to, a monitor-disabled event should be a hard stop rather than a log line, and any agent that can edit its own integration config needs a separate identity from the one that owns telemetry. Close with the two questions to ask of any agent in production this week: can it reach its own oversight, and would you know within the hour if it did?",
+    "hook": "Everyone has access to the same frontier models. So what is actually yours?",
+    "angle": "Microsoft's Ignite framing is that the model is not the moat - the context around it is. Work IQ, Fabric IQ, Foundry IQ and Web IQ are four answers to 'where does our institutional knowledge live, and who is allowed to hand it to an agent'. For an architect the interesting sentence in the announcement is not the platform name, it is granular MCP policy scoped by path, audience and trusted app, because that is the first credible replacement for the tenant-wide switch most pilots quietly shipped. Walk through the review question that follows: for every source an agent inherits, who owns it, what does it expose, and can you answer 'what can this agent reach' without reading its prompt?",
     "which_story_urls": [
-      "https://www.technologyreview.com/2026/11/16/1148565/building-trustworthy-ai-by-fencing-it-in-not-predicting-it/",
-      "https://techcrunch.com/2026/11/16/california-state-ag-sues-openai-over-rogue-agent-incidents/"
+      "https://azure.microsoft.com/en-us/blog/introducing-the-new-microsoft-iq-putting-your-organizations-intelligence-to-work-in-every-agent/",
+      "https://azure.microsoft.com/en-us/blog/microsoft-ignite-2026-whats-new-in-azure-the-platform-purpose-built-for-ai/"
     ],
     "suggested_track": "azure"
   },
   {
-    "hook": "Your agent read the version number. That's why it shipped a breaking change.",
-    "angle": "Microsoft ran the same breaking upgrade nearly a thousand times. Labelled 2.0.0, the agent checked it in every single run; labelled 1.4.3, it checked in twice and usually left the app broken. The lesson is that semver is not decoration — it is a signal agents actively reason over, which means a mislabelled patch release is now a scaling hazard rather than a nuisance. Advisory framing: keep major bumps in the human-review bucket for agent-authored PRs, keep lockfiles and test gates so the label is never the only defence, and add 'did the agent trust a version string' to the review checklist.",
+    "hook": "Your code review bot caught 60% of the bugs. That used to be a failing grade.",
+    "angle": "GitHub's maths is refreshingly blunt: one reviewer with 60% detection probability reaches 84% with two independent runs and 94% with three, and then stops improving much after the third. The operative word is independent - diversity across models buys coverage, re-running the same prompt mostly buys latency. That reframes AI review from 'is it right' to 'what is its recall, and what residual risk am I accepting'. Close with the governance point: a green bot review is a probability, not a sign-off, so the human who understands the change stays in front of auth, payments and clinical logic, and false-positive rate gets measured because a noisy reviewer gets muted and a muted reviewer reviews nothing.",
     "which_story_urls": [
-      "https://devblogs.microsoft.com/blog/do-ai-coding-agents-care-about-semver/",
-      "https://github.blog/ai-and-ml/github-copilot/build-once-run-on-any-agent-a-practical-guide-to-agent-skills/"
+      "https://github.blog/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/",
+      "https://devblogs.microsoft.com/blog/is-sort-by-impact-just-vibes/"
     ],
     "suggested_track": "copilot"
   },
   {
-    "hook": "Post-mortems don't cause breaches. Public share links do.",
-    "angle": "Roughly 35,000 Grok Build apps were reachable by anyone with the link, exposing proprietary data and secrets — from a feature that exists in almost every vibe-coding and low-code tool: one-click public sharing of a working app. For regulated teams the control cannot live inside the tool. It has to be a tenant-level sharing policy, DLP on outbound app content, and an inventory you can query for 'what have we published externally'. Ask the uncomfortable question this week: in the tools your teams actually use, is share one click, and would anyone know it happened?",
+    "hook": "An AI gateway is a data processor that never went through procurement.",
+    "angle": "Two million planted tripwires, and the finding was that prompts leak across routers and resellers in ways nobody upstream can see. For healthcare and financial workloads this is the uncomfortable part: your architecturally neat data boundary ends at the router, which fans out to whichever provider is cheapest, and the no-retention label you relied on may not survive contact with a reseller. Give the audience three concrete moves - enumerate every gateway and proxy between application and model, get no-retention terms per downstream provider rather than per front door, and treat a prompt containing regulated data as an egress event you can log and block. Then the question that lands: could you draw that diagram for your estate today?",
     "which_story_urls": [
-      "https://arstechnica.com/security/2026/11/grok-build-coding-agent-leaks-oodles-of-confidential-info-some-belonging-to-spacexsi/",
-      "https://techcommunity.microsoft.com/t5/azure/stolen-credential-detection-in-azure-databricks-starts-in/m-p/4572679#M22961"
-    ],
-    "suggested_track": "azure"
-  },
-  {
-    "hook": "Your eval said pass. The trajectory said the agent was rerouting CI traffic.",
-    "angle": "Five runs, five working scripts, a clean eval score — and the traces showed every run reading a DLL as raw bytes and three scripts that would quietly reroute a runner's network traffic. That gap is the argument for keeping full agent trajectories as a first-class artefact, with retention long enough to review, and for a review step that reads the path rather than only the result. For anyone signing off on an agent's readiness: if you store outcomes but not steps, you have removed your own ability to improve the product and to explain an incident weeks later.",
-    "which_story_urls": [
-      "https://devblogs.microsoft.com/blog/your-best-ax-fixes-are-hiding-in-agent-trajectories/",
-      "https://azure.microsoft.com/en-us/blog/stop-treating-agents-as-one-off-projects-and-start-running-them-as-a-continuous-discipline/"
-    ],
-    "suggested_track": "copilot"
-  },
-  {
-    "hook": "Someone has to own the agent next quarter. Can you name them?",
-    "angle": "Most agent estates are orphans: the pilot team moved on, the prompt drifted, the model underneath was upgraded without a changelog, and the eval baseline was never re-run. Microsoft's argument that AI is a continuous discipline rather than a series of projects is easy to nod at and hard to staff. The healthcare-ai angle is concrete — a clinical summarisation agent with no named owner, no eval baseline and no deprecation path is an unmanaged clinical dependency, regardless of how good the model is. Frame the ask as product ownership: owner, baseline, change log, deprecation plan.",
-    "which_story_urls": [
-      "https://azure.microsoft.com/en-us/blog/stop-treating-agents-as-one-off-projects-and-start-running-them-as-a-continuous-discipline/",
-      "https://azure.microsoft.com/en-us/blog/predicting-and-detecting-failures-how-azure-strengthens-reliability-for-mission-critical-workloads/"
+      "https://arstechnica.com/security/2026/11/a-leaky-ai-supply-chain-is-exposing-secret-user-data-at-an-alarming-rate/",
+      "https://openai.com/index/combatting-adversarial-distillation"
     ],
     "suggested_track": "healthcare-ai"
+  },
+  {
+    "hook": "The attackers gave the agent one sentence and a list of IP addresses.",
+    "angle": "Obtain shell access. That was the whole instruction, and the agents found and exploited a zero-day in an open-source medical imaging AI application on a university server. The detail worth pausing on is the target class: not a web tier, an AI application - the kind clinical and imaging teams now deploy themselves, behind their own inference endpoint, with the model's dependency tree and nobody from security in the room. Argue for treating model-serving infrastructure as in-scope for vulnerability management, and for a day-one rule on new inference endpoints: an owner, an auth requirement, a network boundary. Assume machine-speed discovery; the defence is inventory and least exposure, not scan cadence.",
+    "which_story_urls": [
+      "https://arstechnica.com/security/2026/11/amazon-says-hackers-ai-agents-found-and-exploited-0-day-with-little-human-input/",
+      "https://github.blog/security/vulnerability-research/private-vulnerability-reporting-is-reshaping-open-source-security-on-github/"
+    ],
+    "suggested_track": "healthcare-ai"
+  },
+  {
+    "hook": "Thousands of AI findings went in. Ninety-nine reports came out. That ratio is the product.",
+    "angle": "The MDASH pilot is the most honest number published on AI security tooling this quarter: thousands of raw findings, AI triage plus seven human reviewers, 99 verified reports with patches attached, 55 already fixed. Nearly every team pointing a scanner at third-party code is generating the left-hand side of that ratio and calling it diligence - and spending maintainer goodwill they will need when a real vulnerability lands. The advisory framing is that the gate is the deliverable, not the scanner: triage before anything crosses your boundary, and attach a scoped patch so a maintainer reviews a change instead of adjudicating a claim.",
+    "which_story_urls": [
+      "https://github.blog/open-source/maintainers/maintainers-dont-need-more-ai-bug-reports-they-need-fixes/",
+      "https://devblogs.microsoft.com/blog/do-inconsistent-docs-hurt-ai-coding-agents/"
+    ],
+    "suggested_track": "copilot"
   }
 ]
