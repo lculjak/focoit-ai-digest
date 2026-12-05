@@ -81,7 +81,7 @@ Acceptance
 
 ## FAD-004 — Enable GitHub Pages (main /docs)
 
-Status: ✅ **Done — actually, as of 2026-09-09.** Site live: https://lculjak.github.io/focoit-ai-digest/
+Status: ✅ **Done — actually, as of 2026-09-09.** Site live on GitHub Pages (`main` `/docs` of https://github.com/lculjak/focoit-ai-digest)
 Merging a digest PR now auto-deploys the site with no manual steps.
 
 Priority: High
