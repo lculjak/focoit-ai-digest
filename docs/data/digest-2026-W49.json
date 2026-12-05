@@ -1,36 +1,5 @@
 [
   {
-    "title": "Microsoft Ignite 2026: What's new in Azure, the platform purpose-built for AI",
-    "url": "https://azure.microsoft.com/en-us/blog/microsoft-ignite-2026-whats-new-in-azure-the-platform-purpose-built-for-ai/",
-    "source": "Azure Blog",
-    "date": "2026-11-17",
-    "tldr": "At Ignite 2026 Microsoft framed Azure as one co-engineered system across compute, storage and networking. The headlines: Azure Catalyst for agent-led modernization, Azure Cobalt 200 VMs, Azure HorizonDB and Fabric HorizonDB for PostgreSQL, generally available Fabric apps, and Microsoft IQ as the enterprise context layer.",
-    "why": "The claim worth testing is 'control without assembly' - that platform teams can run agents on their own terms (choice of model, their data, their region) without operating the whole stack themselves. That is a build-vs-buy decision with a specific failure mode in regulated estates, where teams that assemble their own model routing, guardrails and identity quietly become an unbudgeted internal vendor. Read the post as a catalogue of which layers you can now stop building, then check each one against your own control requirements rather than the keynote framing.",
-    "importance": "High",
-    "tags": [
-      "azure",
-      "ai-platform",
-      "governance",
-      "agents"
-    ]
-  },
-  {
-    "title": "Introducing the new Microsoft IQ: Putting your organization's intelligence to work in every agent",
-    "url": "https://azure.microsoft.com/en-us/blog/introducing-the-new-microsoft-iq-putting-your-organizations-intelligence-to-work-in-every-agent/",
-    "source": "Azure Blog",
-    "date": "2026-11-17",
-    "tldr": "Microsoft IQ is an enterprise context management platform unifying Work IQ, Fabric IQ, Foundry IQ and Web IQ plus 350+ third-party connectors, with business plugins so teams can curate the context, skills and authoritative sources every agent inherits. Granular MCP policies scoped by path, audience and trusted app are generally available, alongside human-approval gates for agent policy governance in preview.",
-    "why": "If every organisation rents the same frontier models, the differentiator is grounding plus permissioning - the layer most agent programmes improvise. The architecturally significant detail is granular MCP policy replacing a tenant-wide switch: that is the difference between an agent reaching one folder in one site and an agent reaching the whole tenant. Treat the plugin catalogue as a new review surface, since every inherited source and skill is an access path someone must own, and keep the approval gate in front of consequential actions before any of this touches patient or client data.",
-    "importance": "High",
-    "tags": [
-      "azure",
-      "ai-platform",
-      "agents",
-      "data",
-      "governance"
-    ]
-  },
-  {
     "title": "Continuous improvement comes to Microsoft Foundry",
     "url": "https://azure.microsoft.com/en-us/blog/continuous-improvement-comes-to-microsoft-foundry/",
     "source": "Azure Blog",
@@ -57,21 +26,6 @@
       "azure",
       "ai-platform",
       "mlops"
-    ]
-  },
-  {
-    "title": "Microsoft and Oracle bring agentic AI into flow of enterprise work",
-    "url": "https://azure.microsoft.com/en-us/blog/microsoft-and-oracle-bring-agentic-ai-into-flow-of-enterprise-work/",
-    "source": "Azure Blog",
-    "date": "2026-11-17",
-    "tldr": "Microsoft and Oracle are connecting Work IQ's work context to Oracle business data so agents can reason across finance, supply chain, HR and customer operations, via Oracle AI Database@Azure (now in 33 Azure regions), a limited-preview Azure Workload Center for Oracle, and managed MCP server access governed by Microsoft Entra authentication.",
-    "why": "This is the integration pattern most large regulated estates actually need: the system of record is not going anywhere, so the question is how agents reach it without spawning a new credential sprawl. Two details to design around - agents inheriting users' existing Oracle permissions rather than a shared service account, and database calls flowing through a managed MCP server with auditable activity. Ask specifically which identity the agent presents when no user is present, because an overnight batch agent borrowing a human's permissions is the pattern that turns a governance win into an audit finding.",
-    "importance": "Medium",
-    "tags": [
-      "azure",
-      "agents",
-      "data",
-      "governance"
     ]
   },
   {
@@ -147,21 +101,6 @@
     ]
   },
   {
-    "title": "Do AI coding agents struggle with non-REST APIs?",
-    "url": "https://devblogs.microsoft.com/blog/do-ai-coding-agents-struggle-with-non-rest-apis/",
-    "source": "Microsoft DevBlogs",
-    "date": "2026-11-23",
-    "tldr": "Microsoft tested REST, POST-only and RPC-style APIs with six models across 1,356 runs and found that whether agents succeeded had nothing to do with API style.",
-    "why": "The useful result is a negative one: choosing REST on the grounds that agents handle it better is not supported by this evidence, so API shape should stay a decision made on your existing engineering grounds. What the runs point at instead is legibility - specifications, consistent error semantics, discoverable examples - which happens to be the same thing that makes an API usable by a new engineer. For teams exposing internal services to agents, that is where the marginal hour belongs, not in reshaping a working surface into a style the models may not actually prefer.",
-    "importance": "Medium",
-    "tags": [
-      "dev-tools",
-      "copilot",
-      "ai-platform",
-      "open-source"
-    ]
-  },
-  {
     "title": "Amazon says hackers' AI agents found and exploited 0-day with little human input",
     "url": "https://arstechnica.com/security/2026/11/amazon-says-hackers-ai-agents-found-and-exploited-0-day-with-little-human-input/",
     "source": "Ars Technica",
@@ -173,21 +112,6 @@
       "security",
       "agents",
       "regulated-industry",
-      "governance"
-    ]
-  },
-  {
-    "title": "Researcher plants 2m canaries into the AI supply chain. A privacy disaster surfaced.",
-    "url": "https://arstechnica.com/security/2026/11/a-leaky-ai-supply-chain-is-exposing-secret-user-data-at-an-alarming-rate/",
-    "source": "Ars Technica",
-    "date": "2026-11-20",
-    "tldr": "Researchers planted 2 million unique trackable tripwires in prompts routed through a sprawling network of AI services and found sensitive data leaking across the chain. OpenRouter subsequently told customers some prompts may have been read, involving MiniMax and three resellers, and removed a 'Zero Data Retention' label from MiniMax endpoints.",
-    "why": "An AI gateway or router is a data processor that never went through procurement - it sees every prompt in cleartext and fans out to whichever provider or reseller is cheapest or fastest. That collapses a carefully drawn data boundary into a routing decision you do not control, which is untenable for patient or client data. Enumerate every router, gateway and proxy between your application and a model, require no-retention terms per downstream provider rather than per front door, and treat any prompt carrying regulated data as an egress event you can both log and block.",
-    "importance": "High",
-    "tags": [
-      "security",
-      "ai-platform",
-      "data",
       "governance"
     ]
   },

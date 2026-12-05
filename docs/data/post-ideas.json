@@ -1,14 +1,5 @@
 [
   {
-    "hook": "Everyone has access to the same frontier models. So what is actually yours?",
-    "angle": "Microsoft's Ignite framing is that the model is not the moat - the context around it is. Work IQ, Fabric IQ, Foundry IQ and Web IQ are four answers to 'where does our institutional knowledge live, and who is allowed to hand it to an agent'. For an architect the interesting sentence in the announcement is not the platform name, it is granular MCP policy scoped by path, audience and trusted app, because that is the first credible replacement for the tenant-wide switch most pilots quietly shipped. Walk through the review question that follows: for every source an agent inherits, who owns it, what does it expose, and can you answer 'what can this agent reach' without reading its prompt?",
-    "which_story_urls": [
-      "https://azure.microsoft.com/en-us/blog/introducing-the-new-microsoft-iq-putting-your-organizations-intelligence-to-work-in-every-agent/",
-      "https://azure.microsoft.com/en-us/blog/microsoft-ignite-2026-whats-new-in-azure-the-platform-purpose-built-for-ai/"
-    ],
-    "suggested_track": "azure"
-  },
-  {
     "hook": "Your code review bot caught 60% of the bugs. That used to be a failing grade.",
     "angle": "GitHub's maths is refreshingly blunt: one reviewer with 60% detection probability reaches 84% with two independent runs and 94% with three, and then stops improving much after the third. The operative word is independent - diversity across models buys coverage, re-running the same prompt mostly buys latency. That reframes AI review from 'is it right' to 'what is its recall, and what residual risk am I accepting'. Close with the governance point: a green bot review is a probability, not a sign-off, so the human who understands the change stays in front of auth, payments and clinical logic, and false-positive rate gets measured because a noisy reviewer gets muted and a muted reviewer reviews nothing.",
     "which_story_urls": [
@@ -16,15 +7,6 @@
       "https://devblogs.microsoft.com/blog/is-sort-by-impact-just-vibes/"
     ],
     "suggested_track": "copilot"
-  },
-  {
-    "hook": "An AI gateway is a data processor that never went through procurement.",
-    "angle": "Two million planted tripwires, and the finding was that prompts leak across routers and resellers in ways nobody upstream can see. For healthcare and financial workloads this is the uncomfortable part: your architecturally neat data boundary ends at the router, which fans out to whichever provider is cheapest, and the no-retention label you relied on may not survive contact with a reseller. Give the audience three concrete moves - enumerate every gateway and proxy between application and model, get no-retention terms per downstream provider rather than per front door, and treat a prompt containing regulated data as an egress event you can log and block. Then the question that lands: could you draw that diagram for your estate today?",
-    "which_story_urls": [
-      "https://arstechnica.com/security/2026/11/a-leaky-ai-supply-chain-is-exposing-secret-user-data-at-an-alarming-rate/",
-      "https://openai.com/index/combatting-adversarial-distillation"
-    ],
-    "suggested_track": "healthcare-ai"
   },
   {
     "hook": "The attackers gave the agent one sentence and a list of IP addresses.",
