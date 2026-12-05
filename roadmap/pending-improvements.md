@@ -1,10 +1,10 @@
 # Pending Improvements — focoit-ai-digest
 
-Version: 1.16
+Version: 1.17
 
 Status: Open
 
-Date: 2026-10-29
+Date: 2026-12-05
 
 ---
 
@@ -399,6 +399,28 @@ No policy or project wording changed in the move.
 
 opencode review seats load `AGENTS.md` even with `OPENCODE_DISABLE_CLAUDE_CODE=1`, so they will now read these instructions; what a review fixture should keep out of it is the playbook's PI-119 question.
 
+## FAD-015 — A weekly digest must not repeat last week's stories
+
+Status: In progress — prompt fixed on `feat/digest-no-repeats`; Done when a scheduled run is observed with no repeats.
+
+Priority: Medium
+
+Context
+
+W49 (PR [#42](https://github.com/lculjak/focoit-ai-digest/pull/42)) shipped **5 of 15 stories already published in W48**. The cause is structural, not a one-off: research reads the **last 14 days** on a **weekly** schedule, so every run overlaps the previous one, and nothing told the agent what was already published. The window stays at 14 days on purpose (a missed week, as in W34 or W37–W40, loses nothing); the fix is to exclude what is already out. The W49 repeats were removed by hand in PR [#43](https://github.com/lculjak/focoit-ai-digest/pull/43), leaving W49 at 10 stories.
+
+What changed (`.github/workflows/weekly-ai-digest.md`, recompiled with gh-aw v0.89.21, 0 errors / 0 warnings)
+
+- §1: read every `docs/data/digest-*.json` and drop any candidate whose URL, or announcement under another URL, is already published.
+- §2: 15 stories, **fewer** with the shortfall stated in the PR body, rather than padding with a repeat.
+- §3: the counter is "Showing X of N", computed, never a hard-coded 15.
+- §5 preflight: no URL from an earlier digest; the PR body lists the files checked and how many candidates were dropped as already published.
+
+Acceptance
+
+- `gh aw compile` clean; `.md` + `.lock.yml` committed together. ✅
+- The next scheduled run's digest shares **no URL** with any earlier `docs/data/digest-*.json` (checked by script, not by reading the PR body), and its PR body reports the files checked and the drop count.
+
 ---
 
 # Revision History
@@ -422,3 +444,4 @@ opencode review seats load `AGENTS.md` even with `OPENCODE_DISABLE_CLAUDE_CODE=1
 | 1.14 | 2026-10-05 | **FAD-008 done.** Step 7 observed: after the W41 digest merge (PR #25, `2150c6d`), `docs/CNAME` still reads `digest.focoit.com`, Pages built from the merge, `digest.focoit.com` serves W41 with a valid certificate, and the `github.io` URL still 301s to it. It came five weeks late because the weekly run was down until FAD-010 |
 | 1.15 | 2026-10-29 | FAD-014 filed: adopt the playbook's `AGENTS.md` layout (PI-136); `CLAUDE.md` now imports it. |
 | 1.16 | 2026-10-29 | FAD-014 ✅ Done: PR [#34](https://github.com/lculjak/focoit-ai-digest/pull/34) merged; `AGENTS.md` holds the instructions and `CLAUDE.md` imports it. |
+| 1.17 | 2026-12-05 | **FAD-015 added: the weekly run repeated 5 W48 stories in W49.** A 14-day window on a weekly schedule always overlaps, and the prompt never said what was published; it now excludes every URL in `docs/data/digest-*.json`, allows a documented shortfall below 15, and checks both in preflight. W49 deduplicated by hand in PR #43. In progress until a scheduled run is observed clean |

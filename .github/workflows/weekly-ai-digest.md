@@ -89,8 +89,15 @@ Feeds (fetch these URLs directly):
 
 Deduplicate stories that appear across feeds; prefer the primary/official source URL.
 
+**Never repeat a published story.** The 14-day window overlaps last week's run on purpose (so a
+missed week loses nothing), which means many candidates were already published. Before curating,
+read every existing `docs/data/digest-*.json` in the repository and collect their `url` values;
+drop any candidate whose URL is in that set. Also drop a candidate that is the same announcement as
+a published story under a different URL (e.g. a syndicated copy or an official re-post).
+
 ## 2. Curate — HYBRID allocation (hard rules)
-Select **exactly 15** stories:
+Select **15** stories (fewer only if there are not 15 qualifying, unpublished ones — never pad
+with a repeat or an off-lens filler; state the shortfall in the PR body):
 - **>= 8** from the **Azure/Microsoft + GitHub/Copilot developer-platform** sources
   combined (the first five feeds), when that many qualifying entries exist.
 - **<= 3** stories from any single other source.
@@ -111,7 +118,7 @@ One self-contained HTML5 file. No framework, no CDN, no build step. Include:
 - Source filter chips (Azure/Microsoft + GitHub selected by default), tag filters,
   importance filter.
 - Full-text search over title, source, TL;DR, why-it-matters, tags.
-- Live "Showing X of 15 stories" counter; responsive cards (desktop + phone).
+- Live "Showing X of N stories" counter (N = the number of stories this week; compute it, never hard-code 15); responsive cards (desktop + phone).
 - Accessible labels; each card links out to the original source.
 - A footer noting: generated weekly by an agentic workflow; last-updated timestamp.
 - **Contact block (fixed — reproduce every week, do not rephrase or omit).** In the header,
@@ -133,7 +140,9 @@ One self-contained HTML5 file. No framework, no CDN, no build step. Include:
   These are seeds for `focoit-post-writer`, not finished posts.
 
 ## 5. Preflight (self-check before output)
-Verify: exactly 15 stories; all URLs unique and reachable-looking; allocation rules met;
+Verify: 15 stories (or a documented shortfall); all URLs unique and reachable-looking; **no URL
+appears in any earlier `docs/data/digest-*.json`** (list the files checked and the count dropped as
+already published in the PR body); allocation rules met;
 highlights block uses only allowed sources; every card has all required fields; the
 contact block is present with all four links and their exact URLs. If a rule
 cannot be met (e.g. too few Azure/MS entries this week, or a feed was unreachable),
