@@ -1,29 +1,37 @@
 [
   {
-    "hook": "Your code review bot caught 60% of the bugs. That used to be a failing grade.",
-    "angle": "GitHub's maths is refreshingly blunt: one reviewer with 60% detection probability reaches 84% with two independent runs and 94% with three, and then stops improving much after the third. The operative word is independent - diversity across models buys coverage, re-running the same prompt mostly buys latency. That reframes AI review from 'is it right' to 'what is its recall, and what residual risk am I accepting'. Close with the governance point: a green bot review is a probability, not a sign-off, so the human who understands the change stays in front of auth, payments and clinical logic, and false-positive rate gets measured because a noisy reviewer gets muted and a muted reviewer reviews nothing.",
+    "hook": "Sovereignty stopped being a migration project and became a switch. That changes what you can promise an auditor.",
+    "angle": "Azure Local can now move a supported Azure-connected deployment to locally managed disconnected operation without redeploying workloads or moving data, and GitHub Enterprise Local ships as a prebuilt appliance with Copilot on locally hosted repositories. The advisory point is not the feature list - it is that a one-way architecture decision just became reversible, which means 'we chose connected for now' is finally a defensible position in a design review. Then name the constraints nobody puts on a slide: validated hardware arrives on the vendor's schedule, patching a disconnected estate is your problem, and confidential VMs on Azure Local are the real reason a clinical or payments workload can stay local. Frame the close as a question for the reader: if sovereignty became a policy switch tomorrow, how long would the switch take at your estate?",
     "which_story_urls": [
-      "https://github.blog/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/",
-      "https://devblogs.microsoft.com/blog/is-sort-by-impact-just-vibes/"
+      "https://azure.microsoft.com/en-us/blog/from-sovereign-datacenters-to-the-factory-floor-azure-on-your-terms-at-microsoft-ignite-2026/",
+      "https://techcommunity.microsoft.com/t5/azure-architecture-blog/validating-private-edge-iot-and-local-ai-on-azure-local-before-hardware-arrives/ba-p/4577116"
+    ],
+    "suggested_track": "azure"
+  },
+  {
+    "hook": "Most pipelines quietly merged 'the PR was approved' into 'the deploy is authorized'. Then agents started opening the PRs.",
+    "angle": "Take the reference architecture that separates three decisions - accept the change, build the artifact, authorize production - and use it as a checklist rather than a compliment. The uncomfortable finding for most teams is that an agent with repository write access plus a green pipeline already walks itself to production, because nobody split the approval from the authorization. Add the supply-chain counterpoint from the same fortnight: two agent-framework Python releases with credential-stealing code that ran on interpreter start, which a hash-pinned lockfile would have blocked and an import-level scanner would have missed. Close on the control that survives both stories: a named human accountable for intent, and independent authorization for production, because it is the only control that still works when the agent is the one making the change.",
+    "which_story_urls": [
+      "https://techcommunity.microsoft.com/t5/azure-architecture-blog/enterprise-github-governance-agentic-development-reference-architecture-and-workshop/ba-p/4575986",
+      "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-repository-update/"
     ],
     "suggested_track": "copilot"
   },
   {
-    "hook": "The attackers gave the agent one sentence and a list of IP addresses.",
-    "angle": "Obtain shell access. That was the whole instruction, and the agents found and exploited a zero-day in an open-source medical imaging AI application on a university server. The detail worth pausing on is the target class: not a web tier, an AI application - the kind clinical and imaging teams now deploy themselves, behind their own inference endpoint, with the model's dependency tree and nobody from security in the room. Argue for treating model-serving infrastructure as in-scope for vulnerability management, and for a day-one rule on new inference endpoints: an owner, an auth requirement, a network boundary. Assume machine-speed discovery; the defence is inventory and least exposure, not scan cadence.",
+    "hook": "18 of 26 controls in a governance sample needed no model at all. That is the most useful number in AI governance right now.",
+    "angle": "The four-way split - enforce, detect, judge, decide - is the sizing argument every healthcare and financial architect needs before someone proposes an agent for compliance. If a control is enforceable in policy or detectable in telemetry, an agent evaluating it adds cost and doubt, not assurance. The clinical translation writes itself: consent checks and retention rules are enforce-or-detect, while 'is this exception clinically justified' is judge, and 'do we accept the residual risk' is decide and belongs to a named person. Land on the auditability mechanism rather than the model: a machine-readable control catalogue in OSCAL that generates policy, with every change including an agent's arriving as a pull request, so a reviewer sees a diff instead of a claim.",
     "which_story_urls": [
-      "https://arstechnica.com/security/2026/11/amazon-says-hackers-ai-agents-found-and-exploited-0-day-with-little-human-input/",
-      "https://github.blog/security/vulnerability-research/private-vulnerability-reporting-is-reshaping-open-source-security-on-github/"
+      "https://techcommunity.microsoft.com/t5/azure-architecture-blog/agentic-governance-for-compliance-control-a-worked-example/ba-p/4578021",
+      "https://techcommunity.microsoft.com/t5/azure-architecture-blog/autonomy-is-a-permission-not-a-prompt/ba-p/4577802"
     ],
     "suggested_track": "healthcare-ai"
   },
   {
-    "hook": "Thousands of AI findings went in. Ninety-nine reports came out. That ratio is the product.",
-    "angle": "The MDASH pilot is the most honest number published on AI security tooling this quarter: thousands of raw findings, AI triage plus seven human reviewers, 99 verified reports with patches attached, 55 already fixed. Nearly every team pointing a scanner at third-party code is generating the left-hand side of that ratio and calling it diligence - and spending maintainer goodwill they will need when a real vulnerability lands. The advisory framing is that the gate is the deliverable, not the scanner: triage before anything crosses your boundary, and attach a scoped patch so a maintainer reviews a change instead of adjudicating a claim.",
+    "hook": "The cryptography finding is a post-quantum migration story wearing an AI costume. The bottleneck is discovery, not the algorithm.",
+    "angle": "Two labs found weaknesses in internet cryptography while testing unreleased models, said NIST's post-quantum standards are unaffected and that it is not an immediate threat, and moved their own migration to the first half of 2027. The advisory move is to separate the headline from the work: if answering 'where is this algorithm used' takes a spreadsheet and a week, no migration timeline survives contact with reality. For regulated estates the hard assets are the ones you do not own - appliance firmware, vendor SDKs, payment terminals, clinical devices, TLS terminators - and the useful deliverable this quarter is a crypto inventory plus a crypto-agility requirement in the design standard, funded while nobody is panicking. End with the question that gets budget: how many of your critical systems could name their cipher suites without calling the vendor?",
     "which_story_urls": [
-      "https://github.blog/open-source/maintainers/maintainers-dont-need-more-ai-bug-reports-they-need-fixes/",
-      "https://devblogs.microsoft.com/blog/do-inconsistent-docs-hurt-ai-coding-agents/"
+      "https://openai.com/index/joint-statement-recent-advances-cryptography"
     ],
-    "suggested_track": "copilot"
+    "suggested_track": "azure"
   }
 ]
