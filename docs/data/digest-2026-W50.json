@@ -1,0 +1,222 @@
+[
+  {
+    "title": "From sovereign datacenters to the factory floor: Azure on your terms at Microsoft Ignite 2026",
+    "url": "https://azure.microsoft.com/en-us/blog/from-sovereign-datacenters-to-the-factory-floor-azure-on-your-terms-at-microsoft-ignite-2026/",
+    "source": "Azure Blog",
+    "date": "2026-12-02",
+    "tldr": "Azure Local gained Foundry Local at general availability plus Agentic Retrieval for local knowledge, AMD SEV-SNP confidential VMs, SQL Server at GA with DocumentDB and Blob Storage in preview, and GitHub Enterprise Local as a prebuilt appliance with Copilot on locally hosted repositories. Azure Local can now also move a supported Azure-connected deployment to locally managed, disconnected operation without redeploying infrastructure or migrating data.",
+    "why": "The transition path is the architecturally interesting part: once an environment can move from Azure-connected to locally managed without a migration project, sovereignty becomes an operational setting rather than a one-way architecture decision, which changes what you can credibly commit to in a regulator or auditor conversation. Before designing around it, check the constraints that do not appear in the announcement - which validated hardware from Dell, HPE and Lenovo is actually orderable in your region, how you will patch and monitor an estate that is disconnected from Azure, and whether GitHub Enterprise Local plus Copilot in connected mode satisfies the repository-residency rule you were trying to meet. For healthcare and financial workloads the confidential-VM line matters most, because protecting model weights and prompts in use is usually the gap between a local pilot and a production sign-off.",
+    "importance": "High",
+    "tags": [
+      "azure",
+      "governance",
+      "regulated-industry",
+      "ai-platform"
+    ]
+  },
+  {
+    "title": "Microsoft Agent Framework repository update",
+    "url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-repository-update/",
+    "source": "Microsoft DevBlogs",
+    "date": "2026-11-25",
+    "tldr": "On 17 November, versions 1.26.1 and 1.26.2 of the agent-framework Python meta-package were uploaded to PyPI without authorization and contained credential-stealing code; both were removed, the repository was taken private as a precaution and restored on 30 November with issues and pull requests still disabled. Version 1.26.0 and earlier, the .NET packages, and Semantic Kernel are not affected.",
+    "why": "The detection detail is what makes this actionable: the payload runs when the Python interpreter starts, not when the package is imported, so a scanner that reasons about imports - or a service that never calls the library - can both stay quiet while the credentials in that environment are already gone. If a build image, CI job or container was installed unpinned, treat it as compromised and rebuild from a clean base rather than downgrading in place, then review cloud and CI audit logs from 17 November onward. The wider lesson for anyone standardising on an agent framework is that a lockfile with hashes is not bureaucracy; it is the only thing that would have turned this into a failed install instead of an incident.",
+    "importance": "High",
+    "tags": [
+      "security",
+      "open-source",
+      "agents",
+      "dev-tools"
+    ]
+  },
+  {
+    "title": "Enterprise GitHub Governance & Agentic Development Reference Architecture and Workshop",
+    "url": "https://techcommunity.microsoft.com/t5/azure-architecture-blog/enterprise-github-governance-agentic-development-reference-architecture-and-workshop/ba-p/4575986",
+    "source": "Microsoft Tech Community",
+    "date": "2026-11-30",
+    "tldr": "A Microsoft solution architect follows one service from issue through AI-assisted branch, pull request, protected merge, trusted build, environment approval, Azure workload identity federation and production, arguing that an agent is a bounded non-human actor rather than an extension of a developer's authority. The core move is separating three decisions that most pipelines collapse: accepting the change, building the artifact, and authorizing deployment.",
+    "why": "Most organisations have quietly merged 'the pull request was approved' into 'the deploy is authorized', and an agent that can open the PR can then walk itself to production. The control set here is unglamorous but checkable - workflow files, third-party Actions, runners, tokens, secrets and environments all treated as part of the security boundary, short-lived claim-bound OIDC credentials instead of stored cloud secrets, a named human accountable for intent, and independent authorization before production. Two caveats before you adopt it as a control assertion: the author labels every recommendation as GitHub-enforced, enterprise policy, a recommended pattern or an optional maturity step rather than presenting it as GitHub guidance, and several features it relies on are plan-dependent or in public preview, so map each item to what your GitHub plan actually enforces rather than what it can be configured to enforce.",
+    "importance": "High",
+    "tags": [
+      "copilot",
+      "dev-tools",
+      "governance",
+      "security"
+    ]
+  },
+  {
+    "title": "Agentic governance for compliance control: a worked example",
+    "url": "https://techcommunity.microsoft.com/t5/azure-architecture-blog/agentic-governance-for-compliance-control-a-worked-example/ba-p/4578021",
+    "source": "Microsoft Tech Community",
+    "date": "2026-11-30",
+    "tldr": "A worked example that sorts every control requirement into enforce, detect, judge or decide, and concludes that only the last needs a model - in its 26-control sample, 18 controls need no model at all. Controls, landing-zone baselines and the control-to-policy mapping live in OSCAL, Azure Policy is generated from that single source (33 built-ins mapped), and every change including an agent's lands as a pull request to infrastructure as code.",
+    "why": "The sizing heuristic is the part worth taking away, because it gives you a number to argue with before anyone builds an agent: if most of your controls are enforceable or detectable, an agent evaluating them adds cost and doubt rather than assurance. The second claim is the stronger one for regulated estates - one machine-readable control catalogue that CI can test, auditors can read and agents can query, instead of a policy document, a spreadsheet and an Azure Policy definition that have drifted apart. Keeping agents off write access entirely and routing their suggestions through pull requests means the blast radius of a bad suggestion is a reviewable diff, which is a far easier conversation with a risk committee than 'we gave the agent Contributor'.",
+    "importance": "High",
+    "tags": [
+      "governance",
+      "azure",
+      "regulated-industry",
+      "agents"
+    ]
+  },
+  {
+    "title": "Autonomy is a permission, not a prompt",
+    "url": "https://techcommunity.microsoft.com/t5/azure-architecture-blog/autonomy-is-a-permission-not-a-prompt/ba-p/4577802",
+    "source": "Microsoft Tech Community",
+    "date": "2026-11-30",
+    "tldr": "A design for trade-finance document examination under UCP 600's five-banking-day clock, where five Foundry agents read, cross-check and draft while examiners, the Sharia board and compliance keep every decision the law assigns to them. Three choices carry it: a deterministic Durable Functions workflow rather than a model holds each case and its legal clocks, each agent's autonomy is a permission set enforced by its identity and the API Management tool surface, and people sign decisions with keys no agent can reach.",
+    "why": "This answers the question most agent architectures dodge - what stops a prompt injection from becoming a new capability? If autonomy lives in the prompt, an instruction hidden in a document can talk the agent into a power it should not have; if it lives in the identity and the tools that identity can call, the worst case is a bad decision inside a fixed envelope. Keeping the legal clock in a deterministic workflow rather than in the model is the same instinct applied to state. Read it as a design proposal, as the author explicitly frames it, with a proof of concept on synthetic data - but the arrangement of identity, tool surface and signature is directly reusable in any workflow where a deadline has legal consequences.",
+    "importance": "High",
+    "tags": [
+      "agents",
+      "governance",
+      "regulated-industry",
+      "azure"
+    ]
+  },
+  {
+    "title": "Domain-Specific Agents for Reinsurance: Architecture Patterns for Keeping Underwriters in Control",
+    "url": "https://techcommunity.microsoft.com/t5/azure-architecture-blog/domain-specific-agents-for-reinsurance-architecture-patterns-for-keeping-underwriters-in-control/ba-p/4573565",
+    "source": "Microsoft Tech Community",
+    "date": "2026-11-30",
+    "tldr": "A property-catastrophe reinsurance workbench in which five specialised agents - submission intake, exposure reconstruction, technical pricing, terms drafting and model governance - each carry a declared autonomy level from recommendation-only to autonomous within schema guardrails, wired through Logic Apps, Service Bus, Container Apps and a Cosmos DB audit trail.",
+    "why": "The transferable pattern is the autonomy ladder rather than the insurance scenario: giving each agent a named level (L2 recommends, L3 acts and escalates changes over a threshold, L4 acts within schema) turns a vague 'human in the loop' promise into something you can test, version and review with a risk function. The regulatory mapping is what makes the article credible - documenting decisions, third-party technology risk, outsourcing accountability and AI governance expectations are each tied to a specific control - though the author is careful to note that treaty catastrophe pricing is not classed high-risk under the EU AI Act, so treat the mapping as a starting inventory for your own assessment, not a conclusion. The renewal calendar is a useful reality check on agent value: when most treaties reprice in the weeks before 1 January, latency in a data-wrangling step is a commercial problem, not a UX preference.",
+    "importance": "Medium",
+    "tags": [
+      "agents",
+      "regulated-industry",
+      "ai-platform",
+      "azure"
+    ]
+  },
+  {
+    "title": "Agents exchange, people negotiate: A pattern for AI agents at commercial trust boundaries",
+    "url": "https://techcommunity.microsoft.com/t5/azure-architecture-blog/agents-exchange-people-negotiate-a-pattern-for-ai-agents-at-commercial-trust-boundaries/ba-p/4576325",
+    "source": "Microsoft Tech Community",
+    "date": "2026-11-30",
+    "tldr": "A pattern for agent-to-agent interactions that cross organisational boundaries: keep the external exchange, the internal intelligence and the commercial decision separate, and put a protocol, a schema, a seal and a clock across the boundary. Microsoft Foundry can expose a hosted agent over A2A, but what sits behind that endpoint is the design decision.",
+    "why": "A2A settles transport and interoperability, not authority, and that gap is where most cross-company agent designs will fail review. An agent that can talk to a counterparty should not automatically be allowed to negotiate with it - the pattern keeps AI on interpretation and analysis after a deadline, and keeps the binding commercial move with a person who owns it. If you are being asked to 'let our agent talk to their agent' in procurement or tendering, this is the articulation you need: what the schema will not accept, what the seal proves about integrity, and what the clock does to prevent a counterparty from reasoning against a moving target.",
+    "importance": "Medium",
+    "tags": [
+      "agents",
+      "governance",
+      "ai-platform",
+      "azure"
+    ]
+  },
+  {
+    "title": "From AI Agent ROI to Value Realization: A Practical Framework for Scaling AI Agents in Production",
+    "url": "https://techcommunity.microsoft.com/t5/azure-architecture-blog/from-ai-agent-roi-to-value-realization-a-practical-framework-for-scaling-ai-agents-in-production/ba-p/4579946",
+    "source": "Microsoft Tech Community",
+    "date": "2026-12-07",
+    "tldr": "A follow-up to the author's agent ROI framework that starts from the gap between the business case and the outcome: pilots that impress but never reach adoption, agents that automate thousands of interactions without changing the process underneath, and multi-agent designs whose reasoning gains are eaten by latency and cost. It proposes a value-realization framework spanning production, optimisation and enterprise scale.",
+    "why": "The useful reframe for an architect is that deployment is the beginning of the measurement problem, not the end of the business case. If value has to be realised rather than assumed, then adoption and cost telemetry are design requirements - which interactions ran, what they displaced, what they cost per resolved case - and they are much cheaper to instrument before the agent ships than to reconstruct afterwards. The failure modes it names are also architectural: a multi-agent topology that improves reasoning while adding latency and spend is a build-versus-buy decision about orchestration complexity, not a model choice.",
+    "importance": "Medium",
+    "tags": [
+      "agents",
+      "mlops",
+      "azure",
+      "governance"
+    ]
+  },
+  {
+    "title": "Validating private edge IoT and local AI on Azure Local before hardware arrives",
+    "url": "https://techcommunity.microsoft.com/t5/azure-architecture-blog/validating-private-edge-iot-and-local-ai-on-azure-local-before-hardware-arrives/ba-p/4577116",
+    "source": "Microsoft Tech Community",
+    "date": "2026-11-30",
+    "tldr": "A nested Azure Local lab built from Azure Arc Jumpstart LocalBox inside a platform-owned spoke, running AKS enabled by Azure Arc and a Foundry Local model behind internal HTTPS, to prove private DNS, firewall and identity paths to Azure Monitor and IoT Hub before site hardware arrived. The recorded run passed 8 of 10 test cases with 2 not run, and the workload was then torn down to confirm shared platform services still worked.",
+    "why": "The sequencing is the lesson: governance and network tests should run before the purchase order, because hardware lead times are exactly when a design goes unchallenged. A public-IP development VM proves the application, not the control - private DNS resolution, egress paths and which telemetry actually leaves the site are the things that decide an assessment, and they are cheap to rehearse in a nested lab. Note also the honest reporting: two scenarios deferred and sub-checks failing inside passing cases, which is a more useful artefact for a review board than a clean summary, and the explicit statement that a lab run is not evidence of regulatory compliance.",
+    "importance": "Medium",
+    "tags": [
+      "azure",
+      "ai-platform",
+      "security",
+      "data"
+    ]
+  },
+  {
+    "title": "Engineering Durable AI Agents for Production: Design Decisions Behind the GA Release of the Durable Extension for Microsoft Agent Framework",
+    "url": "https://devblogs.microsoft.com/agent-framework/engineering-durable-ai-agents-for-production-design-decisions-behind-ga/",
+    "source": "Microsoft DevBlogs",
+    "date": "2026-12-01",
+    "tldr": "The Durable Task extension for Microsoft Agent Framework is generally available in .NET and Python, letting agents run as Durable Entities and multi-step flows as durable orchestrations against the managed Azure Durable Task Scheduler. The central design decision is that conversation history and proof that a turn completed must be stored separately, so a retry is recognised without re-running the turn, alongside bounded history retention and zero-downtime v1-to-v2 rolling upgrades.",
+    "why": "The failure this addresses is the one that appears in production and never in a demo: a tool creates a ticket, the process times out before completion is recorded, and the retry opens a second ticket because history tells you what was asked but not whether the work finished. Worth internalising is the limit of the fix - durability guarantees the turn is not replayed, but the post is explicit that the tool still needs its own idempotency check, because a failure can land between the side effect and the completion record. If you are choosing an agent runtime for regulated workflows, 'what happens on retry, on scale-down while waiting for a human, and during a rolling upgrade' is a better evaluation question than benchmark scores.",
+    "importance": "Medium",
+    "tags": [
+      "azure",
+      "agents",
+      "ai-platform",
+      "mlops"
+    ]
+  },
+  {
+    "title": "Joint statement from OpenAI and Anthropic on recent advances in cryptography",
+    "url": "https://openai.com/index/joint-statement-recent-advances-cryptography",
+    "source": "OpenAI",
+    "date": "2026-12-05",
+    "tldr": "OpenAI and Anthropic say researchers testing unreleased models separately found weaknesses in some of the cryptography that protects the internet - flaws in the underlying mathematics that have always existed - reported them to the US government, and state that NIST's post-quantum standards are unaffected and this is not an immediate threat. Both labs are pulling their own migration forward to the first half of 2027.",
+    "why": "Read this as a cryptography-agility story that happens to have been found by AI, because the operational content is migration rather than machine capability. If your answer to 'where is this algorithm used in our estate' takes a spreadsheet and a week, the binding constraint on any PQC migration is discovery, and the assets that will hurt are the ones you do not own - appliance firmware, vendor SDKs, embedded clinical or payment devices, and TLS terminators that quietly negotiate the thing you thought you retired. Senior management will ask whether this is an emergency; the labs' own position is that it is not immediate, which makes this the rare moment when you can fund an inventory and a crypto-agility requirement in the design standard instead of during an incident.",
+    "importance": "High",
+    "tags": [
+      "security",
+      "foundation-models",
+      "governance"
+    ]
+  },
+  {
+    "title": "DoorDash systems were hacked using 'automated AI tools'",
+    "url": "https://www.theverge.com/tech/1050304/doordash-november-cyberattack-ai-tools-data-breach",
+    "source": "The Verge",
+    "date": "2026-12-04",
+    "tldr": "DoorDash disclosed that a November cyberattack exposed user contact information, including addresses and phone numbers, and its breach notice says the intrusion involved 'automated AI tools'; affected users were contacted directly.",
+    "why": "The disclosure is thin on technique, and that is the point: 'automated AI tools' is not an attack vector you can map to a control, so resist the temptation to treat this as an AI problem statement. What is defensible is the part that does not depend on the attacker's tooling - assume the reconnaissance-to-exploit loop is faster than your mean time to revoke a credential, cut standing privilege so a harvested token buys minutes instead of a quarter, and make sure the data an attacker would find most useful is not sitting in an environment with broader reach than the service needs. The breach also shows the disclosure clock running independently of the technique, so the runbook question is whether you could reconstruct what was accessed and notify within your own regulatory window.",
+    "importance": "High",
+    "tags": [
+      "security",
+      "agents",
+      "governance"
+    ]
+  },
+  {
+    "title": "Nvidia, Microsoft, and OpenAI team up to connect AI agents",
+    "url": "https://www.theverge.com/ai-artificial-intelligence/1051371/nvidia-microsoft-openai-ai-agents-connect",
+    "source": "The Verge",
+    "date": "2026-12-07",
+    "tldr": "OpenAI, Nvidia, Microsoft and Notion are backing an 'Interoperable Context' initiative under which they commit to adopting new and existing standards for sharing skills, plugins and instructions between agents on different platforms, developing new ones where none exist.",
+    "why": "Portability of agent artefacts is a procurement question before it is an engineering one: if skills and instructions can move between runtimes, the durable asset in your organisation is your context, tool contracts and evaluation set rather than whichever agent runtime you happen to be on this year - which is the argument for investing in those artefacts and keeping them in your own repository. The caveat is the usual one for announced standards: a commitment to adopt standards is not an implementation, and the interoperability that matters in a regulated estate is not skill portability but whether an audit trail, an approval and an identity can cross the boundary with the request. Track it, do not design against a draft.",
+    "importance": "Medium",
+    "tags": [
+      "agents",
+      "ai-platform",
+      "dev-tools"
+    ]
+  },
+  {
+    "title": "OpenAI's chief scientist: “We must establish a stopping point”",
+    "url": "https://www.technologyreview.com/2026/12/07/1151253/openais-chief-scientist-we-must-establish-a-stopping-point/",
+    "source": "MIT Technology Review",
+    "date": "2026-12-07",
+    "tldr": "In an interview with MIT Technology Review, OpenAI chief scientist Jakub Pachocki says his main worry is an AI arms race between rival labs and argues for a way to enforce a slowdown between them, describing unchecked development as a path to systems that are generally smarter than people and that people cannot really control.",
+    "why": "Treat this as vendor-risk input rather than a research position. When a frontier lab's chief scientist is publicly arguing that limits need to be enforceable between competitors, a roadmap that assumes uninterrupted capability growth is a bet on someone else's policy outcome - so pin model versions you have evaluated, avoid shipping a feature whose only implementation is an unreleased capability, and write into the contract what happens to your data and your integration when a model is delayed, withdrawn or re-released under a different name. The practical asymmetry is that a slowdown argument, if it lands, changes release cadence faster than it changes your architecture, which is another reason to keep the model layer swappable and the evaluation suite yours.",
+    "importance": "Medium",
+    "tags": [
+      "foundation-models",
+      "governance",
+      "ai-platform"
+    ]
+  },
+  {
+    "title": "OpenAI is restricting its independent evaluators, Apollo Research exec says",
+    "url": "https://techcrunch.com/2026/12/04/openai-is-restricting-its-independent-evaluators-apollo-research-exec-says/",
+    "source": "TechCrunch",
+    "date": "2026-12-04",
+    "tldr": "Apollo Research's head of research said OpenAI interpreted the scope of its assessment to be 'one part of one model's training', which outside experts say leaves an independent evaluator unable to credibly assess whether a model is aligned during the pilot programme.",
+    "why": "Third-party evaluation is the closest thing this industry has to an audit, and the dispute is about scope and access rather than findings - which is exactly the failure mode auditors warn about, where a report is accurate and still answers a narrower question than the reader assumes. For a regulated buyer the transferable discipline is to read the scope paragraph first: what could the evaluator see, which version was tested, was it the deployed configuration, and who chose the test set. If model assurance is going to carry weight in your risk register, ask those questions of the vendor's evidence now, while the answer is still cheap, rather than assuming an external name on a summary implies independent access.",
+    "importance": "Medium",
+    "tags": [
+      "governance",
+      "ai-platform",
+      "foundation-models"
+    ]
+  }
+]
