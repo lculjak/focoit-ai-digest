@@ -1,0 +1,81 @@
+name: Digest Auto-merge
+
+# FAD-006: merge the weekly `[digest]` PR without a human, once it is safe to.
+# DRY-RUN unless the repo variable DIGEST_AUTOMERGE is 'true': it then only comments its verdict.
+# A digest PR is merged when ALL hold:
+#   - opened by app/github-actions on a digest/* branch, labeled `digest` + `automated`, not `hold`;
+#   - scripts/check-digest-pr.py passes (scope, shape, no repeats, FAD-016 caps, contact block);
+#   - every check on the head commit succeeded and GitHub reports it MERGEABLE;
+#   - it is at least HOLD_HOURS old (review window; add the `hold` label to stop it).
+# Merges are made with GITHUB_TOKEN, which does NOT trigger a Pages build, so the job requests one.
+# Plain Action (not gh-aw): no compile step. Nothing from the PR is executed; files are read as data.
+
+on:
+  workflow_run:
+    workflows: ["Repository Guardian"]
+    types: [completed]           # checks just finished on a PR: re-evaluate now
+  schedule:
+    - cron: "23 * * * 1-4"       # hourly Mon-Thu: lets the hold window expire without a new event
+  workflow_dispatch:
+
+permissions:
+  contents: write                # merge
+  pull-requests: write           # merge + verdict comment
+  issues: write                  # `hold` label
+  pages: write                   # request a Pages build after merging
+
+concurrency:
+  group: digest-automerge
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  ENABLED: ${{ vars.DIGEST_AUTOMERGE == 'true' }}
+  HOLD_HOURS: "24"
+  MARKER: "<!-- digest-automerge -->"
+
+jobs:
+  automerge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main                # the gate script always comes from main, never from the PR
+          fetch-depth: 0
+
+      - name: Evaluate and merge digest PRs
+        run: |
+          set -euo pipefail
+          gh label list --limit 200 --json name -q '.[].name' | grep -qx hold || \
+            gh label create hold --color FBCA04 --description "Stop Digest Auto-merge for this PR"
+          echo "Mode: $([ "$ENABLED" = "true" ] && echo live || echo dry-run)" >> "$GITHUB_STEP_SUMMARY"
+
+          prs=$(gh pr list --state open --label digest --label automated \
+                  --json number -q '.[].number')
+          [ -z "$prs" ] && { echo "No open digest PRs." >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+
+          field() { python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])' "$@"; }
+          for n in $prs; do
+            gh pr view "$n" --json author,headRefName,headRefOid,baseRefName,labels,createdAt,mergeable,statusCheckRollup,files > pr.json
+            git fetch -q origin "+refs/pull/$n/head:refs/remotes/pr/$n"   # PR files, read as data only
+            python3 scripts/check-digest-pr.py --pr-json pr.json --base origin/main \
+              --hold-hours "$HOLD_HOURS" $([ "$ENABLED" = "true" ] && echo --enabled) > verdict.json || true
+            sha=$(field verdict.json sha); body=$(field verdict.json comment)
+            echo -e "### PR #$n\n$body\n" >> "$GITHUB_STEP_SUMMARY"
+
+            if [ "$(field verdict.json action)" = "merge" ]; then
+              gh pr merge "$n" --merge --match-head-commit "$sha"
+              gh api -X POST "repos/$GH_REPO/pages/builds" >/dev/null \
+                && echo "Requested a Pages build." >> "$GITHUB_STEP_SUMMARY"
+            fi
+
+            # One verdict comment per PR, edited in place (edits do not notify); new only if none.
+            cid=$(gh api "repos/$GH_REPO/issues/$n/comments" --paginate \
+                    -q ".[] | select(.body | startswith(\"$MARKER\")) | .id" | tail -1)
+            if [ -z "$cid" ]; then
+              gh pr comment "$n" --body "$body"
+            elif [ "$(gh api "repos/$GH_REPO/issues/comments/$cid" -q .body)" != "$body" ]; then
+              gh api -X PATCH "repos/$GH_REPO/issues/comments/$cid" -f body="$body" >/dev/null
+            fi
+          done

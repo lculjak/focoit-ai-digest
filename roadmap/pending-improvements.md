@@ -1,6 +1,6 @@
 # Pending Improvements — focoit-ai-digest
 
-Version: 1.21
+Version: 1.22
 
 Status: Open
 
@@ -154,7 +154,7 @@ Acceptance
 
 ## FAD-006 — Auto-merge workflow (label-gated, disabled first)
 
-Status: Open
+Status: In progress — `digest-automerge.yml` + `scripts/check-digest-pr.py` on `feat/fad-006-digest-automerge`, shipping in **dry-run**. Done when enabled (`DIGEST_AUTOMERGE=true`) and a digest PR is observed merged by it with the site rebuilt.
 
 Priority: Low
 
@@ -167,6 +167,33 @@ enable.
 Acceptance
 
 - Workflow present but effectively manual until curation quality is trusted; then enabled.
+
+Built (2026-12-15). Owner decisions: **dry-run until enabled**, and a **24 h hold** when live.
+
+- The original sketch (`gh pr merge --squash --auto`) cannot work here: the repo has auto-merge off,
+  and `main` has no required checks for `--auto` to wait on. The workflow merges itself instead.
+- **Pages trap:** a merge made with `GITHUB_TOKEN` does **not** trigger a Pages build (GitHub
+  docs). Without a fix, the site would silently stay on last week. The job requests one
+  (`POST /pages/builds`, `pages: write`) after merging.
+- `.github/workflows/digest-automerge.yml` runs when Repository Guardian completes and hourly
+  Mon–Thu. It merges (merge commit, `--match-head-commit`) only a PR that is opened by
+  `app/github-actions` on `digest/*`, labeled `digest` + `automated` and not `hold`, has all
+  checks green, is `MERGEABLE`, is at least 24 h old, and passes the content gate. Otherwise it
+  leaves one verdict comment on the PR, edited in place. While a PR stays open, the Digest
+  Watchdog (FAD-013) still flags it.
+- `scripts/check-digest-pr.py` (the content gate, run from `main`, reads PR files as data):
+  only `docs/index.html` and `docs/data/*.json` change; exactly one digest file with 1–15
+  complete stories; no URL repeated within it or from any earlier digest (FAD-015, now
+  enforced, not just prompted); FAD-016 caps (MSRC ≤ 1 with a CVE URL, AWS ≤ 1, Sophos ≤ 1); the
+  four contact URLs present.
+- Tested locally against real PRs: W51 (#47) passes the content gate; **W49 (#42) is refused
+  for exactly its 5 repeated W48 stories**; a PR touching `.github/workflows/` or `docs/CNAME`
+  is refused. With PR #47's real metadata, the decision is held under 24 h, "would merge" in
+  dry-run, merge when live, and refused with `hold` or without the `automated` label.
+
+To enable: watch the dry-run verdicts for ~3 digests (calibration), then set the repo variable
+`DIGEST_AUTOMERGE=true`. Not yet observed on GitHub: the hourly or Guardian-triggered runs, the
+merge itself, and whether `GITHUB_TOKEN` may request the Pages build.
 
 ## FAD-007 — Observe + tune (2–3 runs)
 
@@ -525,3 +552,4 @@ Acceptance
 | 1.19 | 2026-12-15 | FAD-013: PR #49 merged; the notification path observed on GitHub (forced alert opened issue #50 assigned to the owner, a healthy check closed it). Stays in progress until a real stale-run or pending-PR alert fires |
 | 1.20 | 2026-12-15 | **FAD-016 added: security sources** (Sophos, MSRC Security Update Guide, AWS Security Blog). Feeds probed: AWS and MSRC respond (MSRC has 5,944 items, so it needs filtering); Sophos times out for automated clients. Records the open decisions on lens, allocation and network allowlist |
 | 1.21 | 2026-12-15 | FAD-016 in progress: owner decisions recorded (MSRC outside the floor as one rollup via the SUG API; AWS/Sophos max 1 each, on-lens). Prompt §1/§2/§5 and allowlist changed; `gh aw compile` 0/0. Awaits a dispatch run |
+| 1.22 | 2026-12-15 | FAD-006 in progress: `digest-automerge.yml` (dry-run unless `DIGEST_AUTOMERGE=true`, 24 h hold, `hold` label) + `scripts/check-digest-pr.py` content gate. Records the `GITHUB_TOKEN` → no-Pages-build trap and its fix. Gate refuses W49's 5 repeats in a local test |
