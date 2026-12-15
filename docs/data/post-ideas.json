@@ -1,36 +1,37 @@
 [
   {
-    "hook": "Sovereignty stopped being a migration project and became a switch. That changes what you can promise an auditor.",
-    "angle": "Azure Local can now move a supported Azure-connected deployment to locally managed disconnected operation without redeploying workloads or moving data, and GitHub Enterprise Local ships as a prebuilt appliance with Copilot on locally hosted repositories. The advisory point is not the feature list - it is that a one-way architecture decision just became reversible, which means 'we chose connected for now' is finally a defensible position in a design review. Then name the constraints nobody puts on a slide: validated hardware arrives on the vendor's schedule, patching a disconnected estate is your problem, and confidential VMs on Azure Local are the real reason a clinical or payments workload can stay local. Frame the close as a question for the reader: if sovereignty became a policy switch tomorrow, how long would the switch take at your estate?",
+    "hook": "A new region should be a configuration exercise, not a two-year landing-zone project. Most Azure estates are built so it is the latter.",
+    "angle": "Use the adaptable multi-region pattern as a review lens rather than a blueprint: separate the governed foundation you reuse from the regional capabilities each workload actually needs. The uncomfortable question for most platform teams is whether data-boundary, latency and AI service availability decisions can be made per workload or are baked into a fixed primary/DR pair. Close on the control that makes regional expansion defensible in a regulated estate: policy, key management, logging and identity must arrive with the region before the first workload does.",
     "which_story_urls": [
-      "https://azure.microsoft.com/en-us/blog/from-sovereign-datacenters-to-the-factory-floor-azure-on-your-terms-at-microsoft-ignite-2026/",
-      "https://techcommunity.microsoft.com/t5/azure-architecture-blog/validating-private-edge-iot-and-local-ai-on-azure-local-before-hardware-arrives/ba-p/4577116"
+      "https://techcommunity.microsoft.com/t5/azure-architecture-blog/design-an-adaptable-multi-region-azure-platform/ba-p/4566372",
+      "https://techcommunity.microsoft.com/t5/azure-architecture-blog/path-to-production-for-agents-a-practical-framework-for-scaling/ba-p/4578678"
     ],
     "suggested_track": "azure"
   },
   {
-    "hook": "Most pipelines quietly merged 'the PR was approved' into 'the deploy is authorized'. Then agents started opening the PRs.",
-    "angle": "Take the reference architecture that separates three decisions - accept the change, build the artifact, authorize production - and use it as a checklist rather than a compliment. The uncomfortable finding for most teams is that an agent with repository write access plus a green pipeline already walks itself to production, because nobody split the approval from the authorization. Add the supply-chain counterpoint from the same fortnight: two agent-framework Python releases with credential-stealing code that ran on interpreter start, which a hash-pinned lockfile would have blocked and an import-level scanner would have missed. Close on the control that survives both stories: a named human accountable for intent, and independent authorization for production, because it is the only control that still works when the agent is the one making the change.",
+    "hook": "Your agent workflow could call any host on the internet. That is not a feature list, it is an egress path waiting for a bad prompt.",
+    "angle": "Start from the Agent Framework change that adds an allowed-host requirement for declarative HTTP requests and stops MCP sessions from being shared between workflows. The advisory move is to treat outbound tool access as a configuration control you can review, version and test, rather than an implementation detail buried in a handler. Then connect it to the hosted-agent pattern: per-agent Entra identities and per-session sandboxes matter more than the demo when hundreds of users share one coding harness, because identity and isolation are what survive a security review.",
     "which_story_urls": [
-      "https://techcommunity.microsoft.com/t5/azure-architecture-blog/enterprise-github-governance-agentic-development-reference-architecture-and-workshop/ba-p/4575986",
-      "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-repository-update/"
+      "https://devblogs.microsoft.com/agent-framework/upgrade-your-declarative-workflows-for-safer-more-reliable-outbound-requests/",
+      "https://techcommunity.microsoft.com/t5/microsoft-foundry-blog/foundry-hosted-agents-run-coding-harnesses-like-opencode-and-pi/ba-p/4580384"
     ],
     "suggested_track": "copilot"
   },
   {
-    "hook": "18 of 26 controls in a governance sample needed no model at all. That is the most useful number in AI governance right now.",
-    "angle": "The four-way split - enforce, detect, judge, decide - is the sizing argument every healthcare and financial architect needs before someone proposes an agent for compliance. If a control is enforceable in policy or detectable in telemetry, an agent evaluating it adds cost and doubt, not assurance. The clinical translation writes itself: consent checks and retention rules are enforce-or-detect, while 'is this exception clinically justified' is judge, and 'do we accept the residual risk' is decide and belongs to a named person. Land on the auditability mechanism rather than the model: a machine-readable control catalogue in OSCAL that generates policy, with every change including an agent's arriving as a pull request, so a reviewer sees a diff instead of a claim.",
+    "hook": "A synthetic doctor is a validation problem wearing a clinical costume. The hard question is not whether the clone sounds right, it is whether it behaves like the person on a question it never saw.",
+    "angle": "Use the paid physician AI-clone market as the entry point to a broader pattern: simulated clinicians, patients and adjusters are already being built for testing and market research. For healthcare architects the governance work starts before the model: consent for the source professional, traceability from training interview to inference, and a fidelity test against real respondents. Land on the boundary that keeps this safe: synthetic personas can support hypothesis generation, but any decision a regulation assigns to a licensed professional stays with that person and an auditable record.",
     "which_story_urls": [
-      "https://techcommunity.microsoft.com/t5/azure-architecture-blog/agentic-governance-for-compliance-control-a-worked-example/ba-p/4578021",
-      "https://techcommunity.microsoft.com/t5/azure-architecture-blog/autonomy-is-a-permission-not-a-prompt/ba-p/4577802"
+      "https://www.technologyreview.com/2026/12/14/1152751/doctors-are-getting-paid-500-an-hour-to-create-ai-clones-of-themselves/",
+      "https://www.anthropic.com/news/risk-report-updates"
     ],
     "suggested_track": "healthcare-ai"
   },
   {
-    "hook": "The cryptography finding is a post-quantum migration story wearing an AI costume. The bottleneck is discovery, not the algorithm.",
-    "angle": "Two labs found weaknesses in internet cryptography while testing unreleased models, said NIST's post-quantum standards are unaffected and that it is not an immediate threat, and moved their own migration to the first half of 2027. The advisory move is to separate the headline from the work: if answering 'where is this algorithm used' takes a spreadsheet and a week, no migration timeline survives contact with reality. For regulated estates the hard assets are the ones you do not own - appliance firmware, vendor SDKs, payment terminals, clinical devices, TLS terminators - and the useful deliverable this quarter is a crypto inventory plus a crypto-agility requirement in the design standard, funded while nobody is panicking. End with the question that gets budget: how many of your critical systems could name their cipher suites without calling the vendor?",
+    "hook": "Two agent-framework releases, one allowed-host list, and a 9.8 IIS vulnerability in the same news cycle. The common thread is time-to-control, not model quality.",
+    "angle": "Pair the NemesIIS exploitation story with the Agent Framework outbound-request change to make a single argument: every new outbound path, whether an agent tool call or an unpatched ASP.NET server, needs an owner, a default-deny posture and a tested rollback. The NemesIIS details are the proof of speed, with credential theft and cloud movement reported within hours and machineKeys extracted for persistence. Close on the practical checklist: inventory the callable hosts, verify patch coverage beyond the internet-facing tier, rotate secrets in the exposure window and make allowed-host configuration part of code review.",
     "which_story_urls": [
-      "https://openai.com/index/joint-statement-recent-advances-cryptography"
+      "https://arstechnica.com/security/2026/12/critical-windows-vulnerability-is-under-mass-exploitation-by-dozens-of-adversaries/",
+      "https://devblogs.microsoft.com/agent-framework/upgrade-your-declarative-workflows-for-safer-more-reliable-outbound-requests/"
     ],
     "suggested_track": "azure"
   }

@@ -1,0 +1,225 @@
+[
+  {
+    "title": "Azure Storage innovations: Built to evolve for AI, cloud-native, and mission-critical applications",
+    "url": "https://azure.microsoft.com/en-us/blog/azure-storage-innovations-built-to-evolve-for-ai-cloud-native-and-mission-critical-applications/",
+    "source": "Azure Blog",
+    "date": "2026-12-09",
+    "tldr": "At Ignite 2026 Microsoft positioned Azure Storage as the memory for AI, announcing Blob Storage Turbo tier, Blob over RDMA for GPUs, durable agent memory, Elastic SAN Next Generation, and Azure Files scale for cloud-native and mission-critical workloads. The post frames storage as a co-engineered layer of the Azure AI core rather than a passive backend.",
+    "why": "The architect's question is which storage tier each agent workload actually needs, because agents are stateless and context, state and knowledge become the latency and cost boundary. Before designing around the headline features, check region and SKU availability and preview status, and decide whether durable agent memory satisfies the retention and residency rules that apply to your regulated data. The design risk is letting hot inference state and long-lived compliance records collapse into one account with a single access model.",
+    "importance": "High",
+    "tags": [
+      "azure",
+      "data",
+      "ai-platform",
+      "agents"
+    ]
+  },
+  {
+    "title": "Design an Adaptable Multi-Region Azure Platform",
+    "url": "https://techcommunity.microsoft.com/t5/azure-architecture-blog/design-an-adaptable-multi-region-azure-platform/ba-p/4566372",
+    "source": "Microsoft Tech Community",
+    "date": "2026-12-11",
+    "tldr": "Rather than mirroring a complete platform footprint in every region, the post argues for extending one governed landing-zone foundation to additional Azure regions and enabling only the capabilities each workload requires for data boundaries, latency and service availability. Later regions become mostly configuration once the first additional region has made the decisions.",
+    "why": "Fixed primary/DR pairs age badly when data-residency rules, latency or AI service availability change, and a new region should not trigger a new landing-zone project. The reusable pattern is qualifying regions as governed options while keeping identity, policy, logging and automation shared; for regulated estates, verify how policy, key management and audit evidence extend to the new region before any workload is allowed to consume it.",
+    "importance": "High",
+    "tags": [
+      "azure",
+      "governance",
+      "regulated-industry",
+      "ai-platform"
+    ]
+  },
+  {
+    "title": "Path to Production for Agents: A Practical Framework for Scaling AI Agents with Confidence",
+    "url": "https://techcommunity.microsoft.com/t5/azure-architecture-blog/path-to-production-for-agents-a-practical-framework-for-scaling/ba-p/4578678",
+    "source": "Microsoft Tech Community",
+    "date": "2026-12-08",
+    "tldr": "A six-pillar framework covering AI Center of Excellence, governance, security, architecture, operations and value realization for moving agents from pilots to production. It focuses on whether an agent can be trusted, audited, operated under load and improved over time, not on demo success.",
+    "why": "The pilot-to-production gap is usually execution discipline rather than model capability. Use the pillars as a design-review checklist: who owns each agent, what identity it runs under, how behaviour is evaluated and audited, what it costs per resolved case, and who is accountable when it fails. That framing is far more useful in front of a risk committee than another benchmark comparison.",
+    "importance": "High",
+    "tags": [
+      "agents",
+      "governance",
+      "mlops",
+      "azure"
+    ]
+  },
+  {
+    "title": "RL infrastructure in Foundry: own your intelligence",
+    "url": "https://techcommunity.microsoft.com/t5/microsoft-foundry-blog/rl-infrastructure-in-foundry-own-your-intelligence/ba-p/4580110",
+    "source": "Microsoft Tech Community",
+    "date": "2026-12-09",
+    "tldr": "Microsoft Foundry now offers managed reinforcement-learning infrastructure in preview, bringing reusable RL environments, rollout execution, trajectory capture and GPU-backed training alongside supervised fine-tuning. A code-review experiment reports a 27B model improving its task score 3.4x to match a frontier baseline while cutting reviewer tokens 2.9x.",
+    "why": "This is the build-versus-buy lever for domain-specific models: teams can tune on their own tasksets and traces while keeping data, checkpoints and deployment inside the Foundry project. Weigh preview maturity and GPU cost carefully, and decide upfront which production traces are admissible training data; in regulated settings, trace provenance, consent and data-lineage controls belong in the architecture from day one.",
+    "importance": "High",
+    "tags": [
+      "ai-platform",
+      "mlops",
+      "foundation-models",
+      "data"
+    ]
+  },
+  {
+    "title": "Foundry hosted agents: run coding harnesses like OpenCode and Pi",
+    "url": "https://techcommunity.microsoft.com/t5/microsoft-foundry-blog/foundry-hosted-agents-run-coding-harnesses-like-opencode-and-pi/ba-p/4580384",
+    "source": "Microsoft Tech Community",
+    "date": "2026-12-14",
+    "tldr": "Microsoft Foundry hosted agents can run open-source coding harnesses such as OpenCode and Pi in a container per session, with each session's own sandbox and home folder. The harness calls Foundry models through the agent's Microsoft Entra identity rather than a shared API key or local gateway.",
+    "why": "Moving a laptop demo to hundreds of users makes identity and session isolation the hard parts. Per-agent Entra identities and per-session sandboxes remove shared gateway keys and cross-user file leakage, and keeping model calls on the Foundry endpoint keeps traffic in your tenant. Check preview limits and plan how you pin harness versions, patch container images and control which tools each hosted agent can run.",
+    "importance": "Medium",
+    "tags": [
+      "ai-platform",
+      "agents",
+      "dev-tools",
+      "security"
+    ]
+  },
+  {
+    "title": "Web Grounding for Enterprises",
+    "url": "https://techcommunity.microsoft.com/t5/microsoft-foundry-blog/web-grounding-for-enterprises/ba-p/4578442",
+    "source": "Microsoft Tech Community",
+    "date": "2026-12-08",
+    "tldr": "The post places Azure API Management in front of Microsoft Web IQ so REST and MCP grounding requests pass through the same gateway policies. Web IQ Scopes define which tools, domains and content an agent may retrieve, alongside usage allocation and source citations.",
+    "why": "Web grounding turns an agent's search surface into an outbound data flow that deserves the same governance as any third-party integration. API Management gives one enforcement point for authentication, allowed domains, quotas and logging across REST and MCP clients. For regulated workloads, confirm that retrieved content and citations are logged appropriately and that domain policies match your acceptable-use and data-egress rules before enabling grounding broadly.",
+    "importance": "Medium",
+    "tags": [
+      "ai-platform",
+      "agents",
+      "security",
+      "governance"
+    ]
+  },
+  {
+    "title": "Upgrade your declarative workflows for safer, more reliable outbound requests",
+    "url": "https://devblogs.microsoft.com/agent-framework/upgrade-your-declarative-workflows-for-safer-more-reliable-outbound-requests/",
+    "source": "Microsoft DevBlogs",
+    "date": "2026-12-08",
+    "tldr": "Microsoft Agent Framework .NET 1.28.0 and Python 1.25.0 change how declarative workflows call HTTP APIs and MCP tools. .NET 1.29.0 adds an allowed-host requirement, and the default MCP handler now starts a new session per call and closes it afterwards, preventing separate workflows from sharing MCP session state.",
+    "why": "An agent workflow that can call arbitrary hosts is an egress path waiting to be abused, and an explicit allowed-host list turns that into a reviewable configuration control. The MCP session change also closes a subtle isolation bug. Treat the upgrade as a breaking change: move authentication and client headers into the HTTP handler, verify allowed hosts and MCP session behaviour in test, and check long-running workflows for assumptions about shared sessions.",
+    "importance": "High",
+    "tags": [
+      "agents",
+      "security",
+      "dev-tools",
+      "open-source"
+    ]
+  },
+  {
+    "title": "A2A Agent for .NET Reaches Release Candidate",
+    "url": "https://devblogs.microsoft.com/agent-framework/a2a-agent-for-net-reaches-release-candidate/",
+    "source": "Microsoft DevBlogs",
+    "date": "2026-12-08",
+    "tldr": "The A2A Agent (Microsoft.Agents.AI.A2A) in Microsoft Agent Framework for .NET has reached release candidate. The API is feature-complete for connecting .NET applications to remote agents built by other teams, partners or vendors on other frameworks and languages over the A2A protocol.",
+    "why": "Cross-vendor agent calls are moving from custom integrations to supported APIs, which makes interoperability an architecture decision. Before building on the release candidate, decide how remote agents authenticate, what data crosses the organisational boundary and what audit evidence you retain. A release candidate still permits targeted fixes including security fixes before GA, so avoid coupling a production release date to it without a pinning and upgrade plan.",
+    "importance": "Medium",
+    "tags": [
+      "agents",
+      "dev-tools",
+      "open-source",
+      "ai-platform"
+    ]
+  },
+  {
+    "title": "Introducing GPT-6.3 Astra",
+    "url": "https://openai.com/index/introducing-gpt-6-3-astra/",
+    "source": "OpenAI",
+    "date": "2026-12-11",
+    "tldr": "OpenAI introduced GPT-6.3 Astra as its new flagship model, claiming frontier results across agentic coding, professional work and scientific tasks at lower cost per task, with 25% faster API serving, 3x higher usage limits for paid tiers and direct audio and motion perception.",
+    "why": "Model refreshes change the cost-per-task and capability envelope, not the architecture. Re-run your own evaluation set on representative workloads before assuming the published benchmarks transfer, particularly for long-horizon agent tasks and regulated-domain accuracy. The cost-per-task claims may also shift where you draw the line between smaller tuned models and a frontier API, which is a build-versus-buy decision worth revisiting with real telemetry.",
+    "importance": "High",
+    "tags": [
+      "foundation-models",
+      "ai-platform",
+      "agents"
+    ]
+  },
+  {
+    "title": "Meet Skydive",
+    "url": "https://openai.com/index/meet-skydive/",
+    "source": "OpenAI",
+    "date": "2026-12-14",
+    "tldr": "OpenAI introduced Skydive in the ChatGPT macOS desktop app, a voice- or text-driven computer-use interface that can see the screen and click, type and navigate apps at over 10x the speed of prior computer-use capabilities. It launches first for Pro users outside the EEA, UK and Switzerland and for Business Premium users globally.",
+    "why": "Faster computer-use agents move the control question from model quality to permissions and audit. If you evaluate desktop agents for regulated work, assume they inherit the user's session and can act on whatever is on screen; define which applications and data are in scope, how actions are logged and how a human interrupts them. The regional availability gap is also a deployment constraint worth noting for multinational workforces.",
+    "importance": "Medium",
+    "tags": [
+      "agents",
+      "security",
+      "governance",
+      "foundation-models"
+    ]
+  },
+  {
+    "title": "Updating the alignment and AI R&D risk assessments from our August Risk Report",
+    "url": "https://www.anthropic.com/news/risk-report-updates",
+    "source": "Anthropic",
+    "date": "2026-12-10",
+    "tldr": "Anthropic raised its assessment of catastrophic misalignment risk from very low to low, citing more capable internal models, and changed automated AI R&D risk from low to uncertain. It also states that no frontier model developer currently has security strong enough to stop the most sophisticated, well-resourced attackers from stealing model weights or key assets.",
+    "why": "Read this as a transparency and third-party-risk signal rather than a product announcement. For enterprises relying on frontier vendors, the security admission is the operationally relevant part: model weights and key assets at your providers are strategic targets. Contract for incident notification, data handling and continuity, and keep your own evaluation and fallback paths for critical workloads instead of treating a provider's risk posture as static.",
+    "importance": "Medium",
+    "tags": [
+      "governance",
+      "security",
+      "foundation-models",
+      "regulated-industry"
+    ]
+  },
+  {
+    "title": "Doctors are getting paid $500 an hour to create AI clones of themselves",
+    "url": "https://www.technologyreview.com/2026/12/14/1152751/doctors-are-getting-paid-500-an-hour-to-create-ai-clones-of-themselves/",
+    "source": "MIT Technology Review",
+    "date": "2026-12-14",
+    "tldr": "Startups pay physicians to train AI clones of themselves for pharmaceutical market research, with one firm reporting more than 1,000 doctors onboard and charging up to $2 million a year for top-tier clone access. The open question is how faithfully a clone reproduces a clinician's judgment on questions it was never trained on.",
+    "why": "Synthetic personas are entering clinical and commercial decision support, which makes this a validation and consent problem before it is a model problem. If your organisation is tempted to use simulated clinicians, patients or adjusters for testing, document consent, measure fidelity against real respondents and keep synthetic output out of decisions that regulation assigns to a licensed professional. The governance burden is proving the replica behaves like the person, not demonstrating that it sounds fluent.",
+    "importance": "Medium",
+    "tags": [
+      "regulated-industry",
+      "data",
+      "governance",
+      "foundation-models"
+    ]
+  },
+  {
+    "title": "Why dim software factories are the way forward",
+    "url": "https://www.technologyreview.com/2026/12/11/1152208/why-dim-software-factories-are-the-way-forward/",
+    "source": "MIT Technology Review",
+    "date": "2026-12-11",
+    "tldr": "Citing NBER research that developer adoption of autonomous agents raised lines of code 2,450% while releases rose only 30%, the piece argues for dim software factories: people involved at key decisions where they can change the outcome, with quality engineered into the rest, rather than line-by-line review or fully dark agent-run pipelines.",
+    "why": "This is a practical middle path for regulated engineering. Reviewing every line does not scale with agent output, while unreviewed autonomous shipping is difficult to defend to an auditor. Design the checkpoints where a person can actually change the outcome, such as design, risk acceptance and release authorisation, and automate the rest with tests, policy and traceability. The accountability model matters more than the tooling.",
+    "importance": "Medium",
+    "tags": [
+      "dev-tools",
+      "agents",
+      "governance",
+      "regulated-industry"
+    ]
+  },
+  {
+    "title": "Critical Windows vulnerability is under mass exploitation by a hacker free-for-all",
+    "url": "https://arstechnica.com/security/2026/12/critical-windows-vulnerability-is-under-mass-exploitation-by-dozens-of-adversaries/",
+    "source": "Ars Technica",
+    "date": "2026-12-10",
+    "tldr": "A critical ASP.NET/IIS vulnerability tracked as CVE-2026-142748 and named NemesIIS, rated 9.8 out of 10, is under mass exploitation after Microsoft's patch release. Public exploit code, credential theft and cloud-infrastructure intrusions were reported within hours, with thousands of organisations affected by dozens of attack clusters.",
+    "why": "Treat this as a patch-and-assume-compromise event rather than a routine update: researchers say any unpatched ASP.NET web server should be considered already compromised, and attackers are extracting machineKeys and cloud secrets to persist after patching. For regulated estates, verify patch coverage beyond the obvious internet-facing inventory, rotate secrets and machineKeys, and review cloud audit logs for the exploitation window. The speed of weaponisation is the argument for reducing time-to-patch rather than relying on perimeter controls.",
+    "importance": "High",
+    "tags": [
+      "security",
+      "azure",
+      "dev-tools",
+      "governance"
+    ]
+  },
+  {
+    "title": "Claude users' biggest request is AI safety",
+    "url": "https://techcrunch.com/2026/12/13/claude-users-biggest-request-is-ai-safety/",
+    "source": "TechCrunch",
+    "date": "2026-12-13",
+    "tldr": "Anthropic surveyed 490,074 Claude and Claude Code users and found the most common request was to develop AI more safely at 32%, followed by improving access at 27%. Anthropic acknowledged the sample was self-selected and not representative of the general public, and that support for slowing development varied by region.",
+    "why": "User sentiment is not a compliance framework, and the article is explicit about sampling bias, but it is a useful input to adoption and change management. When you roll out agents, expect safety, transparency and access to be the questions your users and their representatives raise. A clear human-oversight and escalation path answers that concern better than a policy statement, and the regional split is a reminder that acceptable pace differs across your workforce.",
+    "importance": "Low",
+    "tags": [
+      "governance",
+      "agents",
+      "foundation-models"
+    ]
+  }
+]
