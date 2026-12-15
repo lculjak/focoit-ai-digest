@@ -1,6 +1,6 @@
 # Pending Improvements — focoit-ai-digest
 
-Version: 1.20
+Version: 1.21
 
 Status: Open
 
@@ -442,7 +442,7 @@ Acceptance
 
 ## FAD-016 — Add security sources: Sophos, MSRC Security Update Guide, AWS Security Blog
 
-Status: Open — requested 2026-12-15.
+Status: In progress — prompt + allowlist on `feat/fad-016-security-sources`; Done when a dispatch run shows the acceptance lines below.
 
 Priority: Medium
 
@@ -469,6 +469,23 @@ Decisions to make before the prompt changes
   "industry signal" sources (<= 3, and likely <= 1).
 - **Allocation:** decide whether MSRC counts toward the >= 8 Azure/Microsoft floor. Today the floor
   is "the first five feeds".
+
+Decided (2026-12-15, owner)
+
+- **MSRC stays outside the >= 8 floor**, which keeps meaning "the first five feeds", so a heavy
+  patch week cannot crowd out platform news. It is also excluded from the Highlights block.
+- **MSRC is one rollup story a week**, or none in a quiet week. It reads the **SUG API**
+  (`api.msrc.microsoft.com/sug/v2.0/en-US/vulnerability`), not the RSS: the API has `severity`,
+  `exploited`, `publiclyDisclosed` and `tag`, and takes OData `$filter`. Probed 2026-12-15 with a
+  14-day window: exploited or disclosed = **6** CVEs (incl. Azure API Management, Entra Connect
+  Sync, .NET Framework); Critical = **110**, cut down by product `tag`. The rollup's `url` is its
+  most urgent new CVE, never the generic update-guide page, because the duplicate check is by
+  URL and a fixed URL would drop the rollup from week two. CVEs already named in an earlier
+  digest are excluded.
+- **AWS Security Blog and Sophos: at most 1 story each, on-lens only** (AI/agent security,
+  spanning clouds, or regulated-industry implications).
+- **Sophos is kept, optional:** the runner's first fetch proves or disproves reachability, and a
+  failure is reported in the PR body rather than worked around.
 
 Acceptance
 
@@ -507,3 +524,4 @@ Acceptance
 | 1.18 | 2026-12-15 | **FAD-013 in progress: `digest-watchdog.yml`.** A missed/failed run or a `digest` PR open over 24 h opens a `digest-watchdog` issue assigned to the owner; it closes itself when healthy. Scope widened to pending PRs: W48–W50 all ran, but sat 1–11 days unmerged. Logic dry-run against the live repo (healthy → no issue; thresholds forced → stale + PR #47 reported); the forced-alert dispatch after merge is the remaining acceptance line |
 | 1.19 | 2026-12-15 | FAD-013: PR #49 merged; the notification path observed on GitHub (forced alert opened issue #50 assigned to the owner, a healthy check closed it). Stays in progress until a real stale-run or pending-PR alert fires |
 | 1.20 | 2026-12-15 | **FAD-016 added: security sources** (Sophos, MSRC Security Update Guide, AWS Security Blog). Feeds probed: AWS and MSRC respond (MSRC has 5,944 items, so it needs filtering); Sophos times out for automated clients. Records the open decisions on lens, allocation and network allowlist |
+| 1.21 | 2026-12-15 | FAD-016 in progress: owner decisions recorded (MSRC outside the floor as one rollup via the SUG API; AWS/Sophos max 1 each, on-lens). Prompt §1/§2/§5 and allowlist changed; `gh aw compile` 0/0. Awaits a dispatch run |

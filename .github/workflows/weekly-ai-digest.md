@@ -46,6 +46,10 @@ network:
     - "www.theverge.com"
     - "venturebeat.com"
     - "news.ycombinator.com"
+    # Security (FAD-016; capped in curation)
+    - "api.msrc.microsoft.com"
+    - "aws.amazon.com"
+    - "www.sophos.com"
 
 safe-outputs:
   create-pull-request:
@@ -86,6 +90,19 @@ Feeds (fetch these URLs directly):
 - The Verge AI        — `https://www.theverge.com/ai-artificial-intelligence/rss/index.xml`
 - VentureBeat AI      — `https://venturebeat.com/category/ai/feed/`
 - Hacker News (front) — `https://news.ycombinator.com/rss`
+- **Security sources (FAD-016)**, capped in §2. Each is optional: if one errors or times out,
+  skip it and name it with the error in the PR body. Never scrape around a site that blocks you.
+  - AWS Security Blog — `https://aws.amazon.com/blogs/security/feed/`
+  - Sophos blog       — `https://www.sophos.com/blog/en-us/feed/`
+  - MSRC Security Update Guide: use the **API, not the RSS feed** (the RSS lists every CVE ever,
+    with no severity). Make two requests, where `<since>` is 14 days before today as
+    `YYYY-MM-DDT00:00:00Z`, and URL-encode the `$filter` value:
+    - `https://api.msrc.microsoft.com/sug/v2.0/en-US/vulnerability?$filter=releaseDate gt <since> and (exploited eq 'Yes' or publiclyDisclosed eq 'Yes')`
+    - `https://api.msrc.microsoft.com/sug/v2.0/en-US/vulnerability?$filter=releaseDate gt <since> and severity eq 'Critical'`
+
+    Each item in `value` has `cveNumber`, `cveTitle`, `severity`, `impact`, `exploited`,
+    `publiclyDisclosed`, `tag` (the product) and `releaseDate`. A CVE's page is
+    `https://msrc.microsoft.com/update-guide/vulnerability/<cveNumber>`.
 
 Deduplicate stories that appear across feeds; prefer the primary/official source URL.
 
@@ -101,6 +118,21 @@ with a repeat or an off-lens filler; state the shortfall in the PR body):
 - **>= 8** from the **Azure/Microsoft + GitHub/Copilot developer-platform** sources
   combined (the first five feeds), when that many qualifying entries exist.
 - **<= 3** stories from any single other source.
+- **Security sources (FAD-016)** sit outside the >= 8 floor, which stays "the first five feeds":
+  - **MSRC: at most one rollup story a week.** Include every CVE that is exploited or publicly
+    disclosed (any product), plus Critical CVEs whose `tag` is an Azure, Entra, .NET, Visual
+    Studio, GitHub, Copilot, SQL Server or AI product. Drop any CVE whose number already appears
+    in an earlier `docs/data/digest-*.json` (in `title`, `tldr` or `why`). If none remain, there
+    is no MSRC story this week. Title: "Microsoft security updates: N CVEs that matter for Azure
+    & AI". `url` is the CVE page of the most urgent remaining CVE (exploited first, then
+    publicly disclosed, then Critical), never the generic update-guide page, so next week's
+    URL check does not drop the rollup. `source` is "MSRC Security Update Guide". In `tldr` and
+    `why`, name each CVE number, its product, and why it is included (exploited, publicly
+    disclosed, or Critical plus impact). Tag `security`, plus others that fit.
+  - **AWS Security Blog and Sophos: at most 1 story each, and only when on-lens.** That means
+    AI or agent security (e.g. MCP, agent identity, prompt injection, AI-driven attacks),
+    guidance that spans clouds, or implications for regulated industries. A post that only
+    covers an AWS service does not qualify.
 - Rank each **High / Medium / Low** by *impact on a solution architect shipping on Azure*.
 - Tag each with 2–5 tags from this controlled taxonomy:
   `azure, ai-platform, foundation-models, copilot, dev-tools, security, data,
@@ -110,7 +142,8 @@ with a repeat or an off-lens filler; state the shortfall in the PR body):
   claim regulatory authority; frame compliance impact as *considerations*, not advice.
 
 Then produce a **5-item "Azure & Developer Highlights"** block. Those 5 bullets may use
-**only** Azure/Microsoft/GitHub sources (preserve provenance — no cross-source blending).
+**only** Azure/Microsoft/GitHub sources (preserve provenance — no cross-source blending), and
+never the MSRC rollup.
 
 ## 3. Generate the page — docs/index.html
 One self-contained HTML5 file. No framework, no CDN, no build step. Include:
@@ -142,7 +175,9 @@ One self-contained HTML5 file. No framework, no CDN, no build step. Include:
 ## 5. Preflight (self-check before output)
 Verify: 15 stories (or a documented shortfall); all URLs unique and reachable-looking; **no URL
 appears in any earlier `docs/data/digest-*.json`** (list the files checked and the count dropped as
-already published in the PR body); allocation rules met;
+already published in the PR body); allocation rules met, including the FAD-016 security caps
+(the PR body lists AWS Security Blog, Sophos and the MSRC API each as fetched or failed with the
+error, and how many CVEs the MSRC queries returned and how many qualified);
 highlights block uses only allowed sources; every card has all required fields; the
 contact block is present with all four links and their exact URLs. If a rule
 cannot be met (e.g. too few Azure/MS entries this week, or a feed was unreachable),
