@@ -1,6 +1,6 @@
 ---
 on:
-  schedule: weekly on monday around 11:00    # ~11:00 UTC Mondays (~08:00 ART) — fresh for the week
+  schedule: weekly on monday around 10:37    # Mon 10:37 UTC (~07:37 ART), off-peak; "around 11:00" compiled to :05 and ran 6-21 h late
   workflow_dispatch:                          # manual re-run from the Actions tab
 
 permissions:
