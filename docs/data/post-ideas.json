@@ -1,37 +1,48 @@
 [
   {
-    "hook": "Sovereignty stopped being a migration project and became a switch. That changes what you can promise an auditor.",
-    "angle": "Azure Local can now move a supported Azure-connected deployment to locally managed disconnected operation without redeploying workloads or moving data, and GitHub Enterprise Local ships as a prebuilt appliance with Copilot on locally hosted repositories. The advisory point is not the feature list - it is that a one-way architecture decision just became reversible, which means 'we chose connected for now' is finally a defensible position in a design review. Then name the constraints nobody puts on a slide: validated hardware arrives on the vendor's schedule, patching a disconnected estate is your problem, and confidential VMs on Azure Local are the real reason a clinical or payments workload can stay local. Frame the close as a question for the reader: if sovereignty became a policy switch tomorrow, how long would the switch take at your estate?",
+    "hook": "The agent runtime is the new control plane. Hosted agents on your AKS cluster looks like a deployment choice and behaves like a security boundary.",
+    "angle": "Foundry Agent Service now lets hosted agents run on an AKS cluster you operate, with the same APIs, azd flow and endpoint, one sandboxed pod per session on a dedicated node pool, and the agent calling models under its own Entra identity. The advisory move is to stop treating 'managed vs self-hosted' as a hosting preference and start treating it as a responsibility split: you own node pools, Kubernetes versions, images and cluster identity, and the preview adds roles some subscriptions need for AKS Run Command. Pair it with the coding-harness pattern (OpenCode or Pi on Foundry hosted agents, no gateway and no API key) and the Agent Framework's new allowed-host requirement for declarative workflows. Then give the reader the checklist they will actually need in review: pin harness containers, define session home-directory retention, scope egress per workflow, and decide who patches the agent node pool. Close with the question that separates a demo from a platform: under whose identity does the agent run, and what can it reach when the first prompt goes wrong?",
     "which_story_urls": [
-      "https://azure.microsoft.com/en-us/blog/from-sovereign-datacenters-to-the-factory-floor-azure-on-your-terms-at-microsoft-ignite-2026/",
-      "https://techcommunity.microsoft.com/t5/azure-architecture-blog/validating-private-edge-iot-and-local-ai-on-azure-local-before-hardware-arrives/ba-p/4577116"
+      "https://devblogs.microsoft.com/foundry/hosted-agents-on-your-own-aks-public-preview/",
+      "https://devblogs.microsoft.com/foundry/coding-harnesses-hosted-agents/",
+      "https://devblogs.microsoft.com/agent-framework/upgrade-your-declarative-workflows-for-safer-more-reliable-outbound-requests/"
     ],
     "suggested_track": "azure"
   },
   {
-    "hook": "Most pipelines quietly merged 'the PR was approved' into 'the deploy is authorized'. Then agents started opening the PRs.",
-    "angle": "Take the reference architecture that separates three decisions - accept the change, build the artifact, authorize production - and use it as a checklist rather than a compliment. The uncomfortable finding for most teams is that an agent with repository write access plus a green pipeline already walks itself to production, because nobody split the approval from the authorization. Add the supply-chain counterpoint from the same fortnight: two agent-framework Python releases with credential-stealing code that ran on interpreter start, which a hash-pinned lockfile would have blocked and an import-level scanner would have missed. Close on the control that survives both stories: a named human accountable for intent, and independent authorization for production, because it is the only control that still works when the agent is the one making the change.",
+    "hook": "Your AI bill is a design artifact, not a finance surprise. The architecture decides where the spend goes.",
+    "angle": "Azure's latest cost guidance ties Microsoft Cost Management, Azure Advisor and Azure Copilot optimization agents together so a spending spike can surface a reliability risk at the same time, and the Forrester model claims 22% lower infrastructure spend and 20% lower AI spend for a composite enterprise. The architect's translation is not 'turn on a dashboard' - it is that agent workloads make cost volatile through tokens, GPU hours, model routing and how much state you persist. Use the Azure Storage announcements as the concrete example: durable agent memory, context caching and checkpoint bandwidth are cost and latency decisions before they are storage features. Land on the governance guardrail: cost optimization must stay under a named human, because the same rightsizing action that removes spend can remove redundancy. End with a simple prompt: when your agent traffic doubles next quarter, which line in the design absorbs it?",
     "which_story_urls": [
-      "https://techcommunity.microsoft.com/t5/azure-architecture-blog/enterprise-github-governance-agentic-development-reference-architecture-and-workshop/ba-p/4575986",
-      "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-repository-update/"
+      "https://azure.microsoft.com/en-us/blog/the-path-from-ai-spend-to-ai-value-runs-through-your-infrastructure/",
+      "https://azure.microsoft.com/en-us/blog/azure-storage-innovations-built-to-evolve-for-ai-cloud-native-and-mission-critical-applications/"
+    ],
+    "suggested_track": "azure"
+  },
+  {
+    "hook": "A PAT created in 2023 is still a password that works. January 27, 2027 is the deadline that ends the excuse.",
+    "angle": "Azure DevOps now lets administrators block PAT creation outside an allowlist, and global PATs stop working on January 27, 2027. The uncomfortable part is not the deadline - it is how many pipelines, scripts and agent tools still authenticate with a long-lived plaintext secret tied to a person, with no Conditional Access and no short expiry. Connect that to the NemesIIS IIS/ASP.NET exploitation wave, where attackers stole cloud credentials within hours of a patch: a stolen PAT or long-lived cloud token turns a patched-host problem into a tenant-wide breach path. Give the reader a three-step sequence: inventory PATs by owner and scope, move shared automation to Entra workload identities first, and contain what cannot move yet. Close on the question a security board will ask: if a token left your environment today, how long would it keep working?",
+    "which_story_urls": [
+      "https://devblogs.microsoft.com/devops/reduce-pat-usage-in-azure-devops-2026-refresh/",
+      "https://arstechnica.com/security/2026/12/critical-windows-vulnerability-is-under-mass-exploitation-by-dozens-of-adversaries/"
     ],
     "suggested_track": "copilot"
   },
   {
-    "hook": "18 of 26 controls in a governance sample needed no model at all. That is the most useful number in AI governance right now.",
-    "angle": "The four-way split - enforce, detect, judge, decide - is the sizing argument every healthcare and financial architect needs before someone proposes an agent for compliance. If a control is enforceable in policy or detectable in telemetry, an agent evaluating it adds cost and doubt, not assurance. The clinical translation writes itself: consent checks and retention rules are enforce-or-detect, while 'is this exception clinically justified' is judge, and 'do we accept the residual risk' is decide and belongs to a named person. Land on the auditability mechanism rather than the model: a machine-readable control catalogue in OSCAL that generates policy, with every change including an agent's arriving as a pull request, so a reviewer sees a diff instead of a claim.",
+    "hook": "An AI clone of a doctor is a synthetic respondent, not a clinical opinion. The architecture has to keep those two things apart.",
+    "angle": "MIT Technology Review reports that startups pay physicians to train personalised AI clones that pharmaceutical companies then poll for market research, with more than 1,000 doctors involved and six-figure annual access tiers. Step past the novelty and look at the governance model: consent for training, provenance of the answers, retention of the persona, and whether anyone has validated the clone against real prescribing behaviour on genuinely new questions. That is the same problem Azure Document Intelligence and Content Understanding are addressing for enterprise agents - extraction has to trace every value to its source and score confidence, or a fluent answer becomes an unauditable claim. For healthcare and life-sciences architects, the practical move is to separate the evidence layer from the synthetic layer and require human review where the output influences a regulated decision. End with the question that belongs in the design review: what is this synthetic persona allowed to be evidence of?",
     "which_story_urls": [
-      "https://techcommunity.microsoft.com/t5/azure-architecture-blog/agentic-governance-for-compliance-control-a-worked-example/ba-p/4578021",
-      "https://techcommunity.microsoft.com/t5/azure-architecture-blog/autonomy-is-a-permission-not-a-prompt/ba-p/4577802"
+      "https://www.technologyreview.com/2026/12/14/1152751/doctors-are-getting-paid-500-an-hour-to-create-ai-clones-of-themselves/",
+      "https://devblogs.microsoft.com/foundry/trusted-agents-need-trusted-content-whats-new-in-azure-document-intelligence-and-content-understanding/"
     ],
     "suggested_track": "healthcare-ai"
   },
   {
-    "hook": "The cryptography finding is a post-quantum migration story wearing an AI costume. The bottleneck is discovery, not the algorithm.",
-    "angle": "Two labs found weaknesses in internet cryptography while testing unreleased models, said NIST's post-quantum standards are unaffected and that it is not an immediate threat, and moved their own migration to the first half of 2027. The advisory move is to separate the headline from the work: if answering 'where is this algorithm used' takes a spreadsheet and a week, no migration timeline survives contact with reality. For regulated estates the hard assets are the ones you do not own - appliance firmware, vendor SDKs, payment terminals, clinical devices, TLS terminators - and the useful deliverable this quarter is a crypto inventory plus a crypto-agility requirement in the design standard, funded while nobody is panicking. End with the question that gets budget: how many of your critical systems could name their cipher suites without calling the vendor?",
+    "hook": "Vibe-coded firmware is the consumer version of a problem already sitting in your enterprise backlog.",
+    "angle": "Fujifilm warned photographers that modified camera firmware built with AI coding tools may damage hardware or void the warranty, yet the trend keeps spreading because the tools are now cheap and accessible. Regulated estates have the same exposure in a more expensive wrapper: firmware, OT, edge devices and internal tooling created faster than the review, signing and support process can absorb. Connect it to Microsoft Agent Framework's new allowed-host guardrails for declarative workflows: the platform is starting to enforce which endpoints an agent or workflow can call, which is the right direction, but the control only matters if your own change process treats generated code as untrusted until reviewed. Offer three practical checks - provenance of the code, a signing and rollback path for anything that touches devices, and an owner accountable for support after the demo. Close with a line every architect can use: if the tool that wrote it cannot support it, it is not production software.",
     "which_story_urls": [
-      "https://openai.com/index/joint-statement-recent-advances-cryptography"
+      "https://www.theverge.com/gadgets/1056214/fujifilm-warning-vibe-code-camera-software",
+      "https://devblogs.microsoft.com/agent-framework/upgrade-your-declarative-workflows-for-safer-more-reliable-outbound-requests/"
     ],
-    "suggested_track": "azure"
+    "suggested_track": "copilot"
   }
 ]

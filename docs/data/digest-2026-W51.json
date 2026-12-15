@@ -1,0 +1,152 @@
+[
+  {
+    "title": "Hosted agents on your own AKS cluster, in public preview",
+    "url": "https://devblogs.microsoft.com/foundry/hosted-agents-on-your-own-aks-public-preview/",
+    "source": "Microsoft DevBlogs",
+    "date": "2026-12-07",
+    "tldr": "Foundry Agent Service hosted agents can now run on a connected AKS cluster you operate, in public preview: Foundry keeps the same APIs, azd flow and endpoint while each session runs as its own pod in a lightweight VM on a dedicated agent node pool.",
+    "why": "This closes the gap for teams whose workloads cannot run on managed infrastructure they do not operate, but it moves real responsibility back to your platform: node pools, images, Kubernetes versions and cluster identity are yours to patch and defend. Before adopting, map the extra roles the hosting identity needs (including AKS Run Command paths), decide your isolation boundary between agent sessions and other workloads, and check whether container-image-only deployment and no memory snapshots fit your release process.",
+    "importance": "High",
+    "tags": ["azure", "ai-platform", "agents", "security", "governance"]
+  },
+  {
+    "title": "Foundry hosted agents: run coding harnesses like OpenCode and Pi",
+    "url": "https://devblogs.microsoft.com/foundry/coding-harnesses-hosted-agents/",
+    "source": "Microsoft DevBlogs",
+    "date": "2026-12-08",
+    "tldr": "Open-source coding harnesses such as OpenCode and Pi can run as Microsoft Foundry hosted agents, calling Foundry models with the agent's own Entra identity, one sandbox per session, and no AI gateway or API key.",
+    "why": "The pattern replaces laptop demos behind a shared gateway key with per-user, per-session isolation and workload identity, which is the control surface security teams ask about first. If you standardise on this, pin harness container versions, confirm how session home directories are retained and purged, and treat the adapter as code that needs review and egress controls rather than a configuration shortcut.",
+    "importance": "High",
+    "tags": ["azure", "ai-platform", "agents", "security", "dev-tools"]
+  },
+  {
+    "title": "Trusted agents need trusted content: what's new in Azure Document Intelligence and Content Understanding",
+    "url": "https://devblogs.microsoft.com/foundry/trusted-agents-need-trusted-content-whats-new-in-azure-document-intelligence-and-content-understanding/",
+    "source": "Microsoft DevBlogs",
+    "date": "2026-12-11",
+    "tldr": "Microsoft unified Azure Document Intelligence and Content Understanding into one product in Foundry, added an azd ai cu CLI, made data zone processing generally available, and updated Advanced Contextualization.",
+    "why": "For agents extracting values from clinical, claims or financial documents, citation lineage and confidence scoring matter more than raw extraction accuracy because they make the output reviewable and auditable. A unified product reduces integration and procurement sprawl, but validate data zone residency against your obligations, test schema drift on your own forms, and keep a human review path for low-confidence fields rather than treating extraction scores as a compliance control.",
+    "importance": "High",
+    "tags": ["azure", "ai-platform", "data", "agents", "governance"]
+  },
+  {
+    "title": "Upgrade your declarative workflows for safer, more reliable outbound requests",
+    "url": "https://devblogs.microsoft.com/agent-framework/upgrade-your-declarative-workflows-for-safer-more-reliable-outbound-requests/",
+    "source": "Microsoft DevBlogs",
+    "date": "2026-12-08",
+    "tldr": "Microsoft Agent Framework .NET 1.28/1.29 and Python 1.25 change how declarative workflows call HTTP APIs and MCP tools, adding an allowed-host requirement for .NET and creating a fresh MCP session per call by default.",
+    "why": "Restricting outbound hosts and isolating MCP session state are exactly the guardrails production agents need to limit SSRF and cross-workflow data leakage, but they are breaking changes that will surface at upgrade time. Inventory declarative workflows now, pin allowed hosts and ports per workflow, move auth headers into an HTTP handler, and test MCP tools for state assumptions before the next release window.",
+    "importance": "High",
+    "tags": ["agents", "security", "open-source", "dev-tools"]
+  },
+  {
+    "title": "Reduce PAT usage in Azure DevOps: 2026 refresh",
+    "url": "https://devblogs.microsoft.com/devops/reduce-pat-usage-in-azure-devops-2026-refresh/",
+    "source": "Microsoft DevBlogs",
+    "date": "2026-12-11",
+    "tldr": "Azure DevOps organizations can now block PAT creation outside an allowlist, guidance is refreshed around Microsoft Entra alternatives, and global PATs stop working on January 27, 2027.",
+    "why": "Long-lived plaintext PATs are still the quiet credential in pipelines, scripts and agent tooling, and they bypass the short expiry and Conditional Access controls that Entra tokens get. Use the allowlist policy as a forcing function: inventory PAT usage by owner and scope, migrate shared automation to workload identities first, and track the global PAT retirement date as a hard dependency rather than a note.",
+    "importance": "High",
+    "tags": ["azure", "dev-tools", "security", "governance"]
+  },
+  {
+    "title": "The path from AI spend to AI value runs through your infrastructure",
+    "url": "https://azure.microsoft.com/en-us/blog/the-path-from-ai-spend-to-ai-value-runs-through-your-infrastructure/",
+    "source": "Azure Blog",
+    "date": "2026-12-14",
+    "tldr": "Azure's Ignite cost-management message connects Microsoft Cost Management, Azure Advisor and Azure Copilot optimization agents so cost decisions are weighed alongside performance, resilience and carbon impact, with Forrester modelling 22% lower infrastructure spend and 20% lower AI spend for a composite customer.",
+    "why": "Agent workloads make spend volatile because token, GPU and storage usage move with traffic, model routing and retention, so the architect's job is to make cost a workload-level design signal rather than a monthly surprise. Establish cost allocation and anomaly alerts early, but keep a named human accountable for optimization changes, because the same rightsizing action that cuts spend can remove redundancy or headroom.",
+    "importance": "High",
+    "tags": ["azure", "governance", "mlops", "ai-platform", "copilot"]
+  },
+  {
+    "title": "Azure Storage innovations: Built to evolve for AI, cloud-native, and mission-critical applications",
+    "url": "https://azure.microsoft.com/en-us/blog/azure-storage-innovations-built-to-evolve-for-ai-cloud-native-and-mission-critical-applications/",
+    "source": "Azure Blog",
+    "date": "2026-12-09",
+    "tldr": "Azure Storage announced Blob Storage Turbo tier and Blob over RDMA previews, session-based authentication and user-bound SAS for agents, distributed NVMe caching for inference, durable agent memory backends, Elastic SAN Next Generation and larger Azure Files scale.",
+    "why": "The relevant architectural shift is that storage is now part of the agent runtime: context caches, persistent memory, checkpoint bandwidth and short-lived scoped access all change latency and least-privilege design. Most of the agent-specific features are previews, so treat them as design options with exit paths, verify region and SKU availability, and keep lifecycle, retention and audit requirements attached to agent state from day one.",
+    "importance": "High",
+    "tags": ["azure", "data", "ai-platform", "agents", "security"]
+  },
+  {
+    "title": "Critical Windows vulnerability is under mass exploitation by a hacker free-for-all",
+    "url": "https://arstechnica.com/security/2026/12/critical-windows-vulnerability-is-under-mass-exploitation-by-dozens-of-adversaries/",
+    "source": "Ars Technica",
+    "date": "2026-12-10",
+    "tldr": "Microsoft patched CVE-2026-142748, a critical IIS ASP.NET flaw dubbed NemesIIS, and within hours multiple attack clusters and public exploit code were compromising unpatched servers and stealing cloud credentials.",
+    "why": "An internet-facing ASP.NET flaw that yields cloud credentials turns a patch gap into a tenant-wide breach path, so this is an incident-response and exposure question, not only a Windows-admin task. Verify patch coverage across servers, containers and golden images, rotate credentials that may have been exposed, and check whether your cloud identity controls would contain a stolen token once it leaves the host.",
+    "importance": "High",
+    "tags": ["security", "governance", "azure"]
+  },
+  {
+    "title": "Serve open models with vLLM, .NET, and Aspire",
+    "url": "https://devblogs.microsoft.com/dotnet/vllm-dotnet-aspire/",
+    "source": "Microsoft DevBlogs",
+    "date": "2026-12-09",
+    "tldr": "New vLLM integrations in the Aspire Community Toolkit let .NET apps run open models locally or deploy them to Azure Container Apps serverless GPUs with aspire deploy, including chat, embeddings and vision-language document extraction.",
+    "why": "This lowers the cost of piloting an open-weight model with the same .NET abstractions and a deployment path to Azure, which is useful where model choice or data locality is a hard requirement. Before productising, check GPU quota and cold-start behaviour, pin model revisions and licenses, and confirm that your monitoring and content controls cover self-hosted inference just as they do a managed endpoint.",
+    "importance": "Medium",
+    "tags": ["azure", "ai-platform", "foundation-models", "open-source", "dev-tools"]
+  },
+  {
+    "title": "A2A Agent for .NET Reaches Release Candidate",
+    "url": "https://devblogs.microsoft.com/agent-framework/a2a-agent-for-net-reaches-release-candidate/",
+    "source": "Microsoft DevBlogs",
+    "date": "2026-12-08",
+    "tldr": "The A2A Agent in Microsoft Agent Framework for .NET has reached release candidate with a feature-complete API, following the protocol's move to A2A v1 and enabling .NET apps to call remote agents built on any framework.",
+    "why": "Agent-to-agent interoperability matters when regulated estates integrate vendor or partner agents they do not control, but remote agents also add trust, identity and data-boundary questions. Use the RC to validate cross-organisation authentication, payload retention and failure handling, and avoid designing a dependency on protocol details that may still shift before GA.",
+    "importance": "Medium",
+    "tags": ["agents", "open-source", "dev-tools", "ai-platform"]
+  },
+  {
+    "title": "Doctors are getting paid $500 an hour to create AI clones of themselves",
+    "url": "https://www.technologyreview.com/2026/12/14/1152751/doctors-are-getting-paid-500-an-hour-to-create-ai-clones-of-themselves/",
+    "source": "MIT Technology Review",
+    "date": "2026-12-14",
+    "tldr": "Startups are paying physicians to train personalised AI clones that pharmaceutical companies then poll for market research, raising unsettled questions about how faithfully a clone reflects a real clinician's judgement on new questions.",
+    "why": "This is a concrete example of synthetic personas entering a regulated decision space where consent, provenance and fitness-for-purpose are not optional. The architecture lesson is to separate the training corpus, the model, and the claims made about fidelity, with explicit consent records, retention limits and validation against real outcomes; a synthetic respondent is not evidence of clinical behaviour.",
+    "importance": "Medium",
+    "tags": ["regulated-industry", "ai-platform", "governance", "data"]
+  },
+  {
+    "title": "Backblaze customer found a tracking pixel that sent user file names to LinkedIn",
+    "url": "https://arstechnica.com/information-technology/2026/12/backblaze-customer-found-a-tracking-pixel-that-sent-user-file-names-to-linkedin/",
+    "source": "Ars Technica",
+    "date": "2026-12-09",
+    "tldr": "A customer discovered a LinkedIn tracking pixel on Backblaze's B2 file-browsing interface that was sending file metadata, including file names, to LinkedIn; Backblaze says it removed the tracker.",
+    "why": "File names alone can disclose patient, deal or case information, so third-party scripts in storage and admin consoles deserve the same scrutiny as application telemetry. Add client-side tag auditing to vendor assurance, block unexpected third-party requests in browser and CSP policies where feasible, and review whether your own sensitive identifiers can leak through URLs, referrers or metadata to analytics tools.",
+    "importance": "Medium",
+    "tags": ["security", "data", "governance", "regulated-industry"]
+  },
+  {
+    "title": "Meet Skydive",
+    "url": "https://openai.com/index/meet-skydive/",
+    "source": "OpenAI",
+    "date": "2026-12-14",
+    "tldr": "OpenAI launched Skydive, a macOS ChatGPT desktop interface that lets a GPT-6-family agent see the screen and click, type and navigate apps in real time from typed or voice instructions, initially for Pro users outside parts of Europe and Business Premium users.",
+    "why": "Computer-use agents collapse the boundary between an assistant and a user's desktop session, which makes scoped permissions, human interruption and audit logging the core design problem for enterprise adoption. Watch how the safety stack and regional availability evolve, and treat any local computer-use capability as privileged automation that needs explicit allowlists and a human override rather than a productivity toggle.",
+    "importance": "Medium",
+    "tags": ["agents", "ai-platform", "security", "dev-tools"]
+  },
+  {
+    "title": "Updating the alignment and AI R&D risk assessments from our August Risk Report",
+    "url": "https://www.anthropic.com/news/risk-report-updates",
+    "source": "Anthropic",
+    "date": "2026-12-10",
+    "tldr": "Anthropic updated its August 2026 Risk Report, raising its assessed catastrophic misalignment risk from very low to low and revising its view of automated AI R&D risk in light of newer internal models.",
+    "why": "Vendor risk assessments are becoming an input to enterprise AI governance, but a self-published rating is not an assurance opinion and the direction of travel matters more than the label. Ask your model suppliers for the evidence, evaluations and change triggers behind such updates, and reflect them in your own risk register and incident-response assumptions rather than copying a headline risk level.",
+    "importance": "Medium",
+    "tags": ["governance", "ai-platform", "security"]
+  },
+  {
+    "title": "Fujifilm issues warning as vibe-coded firmware goes viral",
+    "url": "https://www.theverge.com/gadgets/1056214/fujifilm-warning-vibe-code-camera-software",
+    "source": "The Verge",
+    "date": "2026-12-15",
+    "tldr": "Fujifilm warned users that installing modified camera firmware created with AI coding tools may damage the device or void its warranty, as custom 'vibe-coded' firmware spread online.",
+    "why": "It is a consumer hardware story, but the pattern is familiar in regulated estates: accessible AI coding tools make it cheap to produce software that runs on devices and has no support, provenance or vulnerability-response path. Use it as a prompt to check where your organisation allows AI-generated code to reach firmware, OT or edge devices, and require the same review, signing and rollback controls you apply to application code.",
+    "importance": "Low",
+    "tags": ["dev-tools", "security", "open-source"]
+  }
+]
