@@ -1,6 +1,6 @@
 # Pending Improvements — focoit-ai-digest
 
-Version: 1.18
+Version: 1.19
 
 Status: Open
 
@@ -357,7 +357,7 @@ gave an **empty** set: *"No files to validate"*, exit 0, and gitleaks never ran.
 
 ## FAD-013 — A failed weekly run must reach a human
 
-Status: In progress — `digest-watchdog.yml` on `feat/fad-013-digest-watchdog`; Done when a forced alert is observed opening the issue and a healthy check closing it.
+Status: In progress — `digest-watchdog.yml` merged (PR [#49](https://github.com/lculjak/focoit-ai-digest/pull/49)); notification path proven 2026-12-15. Done when a stale-run or pending-PR alert fires for real (not forced).
 
 Priority: Medium
 
@@ -385,6 +385,13 @@ GitHub delivers by email and mobile push, and closes it once all checks pass. It
 Triggers: Tue + Thu 12:00 UTC, right after every digest run (`workflow_run`), and
 `workflow_dispatch` with `force_alert` to prove the path. 8 days, not 7: GitHub has started the
 Monday 11:05 cron 6–21 h late (W51 started Tue 08:28), so 7 days would false-alarm.
+
+Observed 2026-12-15 on GitHub:
+
+- `force_alert` dispatch (run 49563695983) opened issue [#50](https://github.com/lculjak/focoit-ai-digest/issues/50), assigned to the owner. ✅
+- Plain dispatch (run 49563807604) found all checks passing and closed #50 with "All clear". ✅
+- Not yet observed on GitHub: the stale-run and pending-PR branches (dry-run only, thresholds forced)
+  and the `workflow_run` trigger (fires on the next digest run). First scheduled check: Thu 2026-12-17.
 
 ## FAD-014 — Adopt the playbook's `AGENTS.md` layout
 
@@ -458,3 +465,4 @@ Acceptance
 | 1.16 | 2026-10-29 | FAD-014 ✅ Done: PR [#34](https://github.com/lculjak/focoit-ai-digest/pull/34) merged; `AGENTS.md` holds the instructions and `CLAUDE.md` imports it. |
 | 1.17 | 2026-12-05 | **FAD-015 added: the weekly run repeated 5 W48 stories in W49.** A 14-day window on a weekly schedule always overlaps, and the prompt never said what was published; it now excludes every URL in `docs/data/digest-*.json`, allows a documented shortfall below 15, and checks both in preflight. W49 deduplicated by hand in PR #43. In progress until a scheduled run is observed clean |
 | 1.18 | 2026-12-15 | **FAD-013 in progress: `digest-watchdog.yml`.** A missed/failed run or a `digest` PR open over 24 h opens a `digest-watchdog` issue assigned to the owner; it closes itself when healthy. Scope widened to pending PRs: W48–W50 all ran, but sat 1–11 days unmerged. Logic dry-run against the live repo (healthy → no issue; thresholds forced → stale + PR #47 reported); the forced-alert dispatch after merge is the remaining acceptance line |
+| 1.19 | 2026-12-15 | FAD-013: PR #49 merged; the notification path observed on GitHub (forced alert opened issue #50 assigned to the owner, a healthy check closed it). Stays in progress until a real stale-run or pending-PR alert fires |
