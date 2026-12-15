@@ -1,6 +1,6 @@
 # Pending Improvements — focoit-ai-digest
 
-Version: 1.19
+Version: 1.20
 
 Status: Open
 
@@ -440,6 +440,46 @@ Acceptance
 - `gh aw compile` clean; `.md` + `.lock.yml` committed together. ✅
 - The next scheduled run's digest shares **no URL** with any earlier `docs/data/digest-*.json` (checked by script, not by reading the PR body), and its PR body reports the files checked and the drop count.
 
+## FAD-016 — Add security sources: Sophos, MSRC Security Update Guide, AWS Security Blog
+
+Status: Open — requested 2026-12-15.
+
+Priority: Medium
+
+Context
+
+The digest has a `security` tag but no security source: every feed is a vendor, AI-lab or general
+tech feed. Requested sources, with the pages that prompted them:
+
+| Source | Example given | Feed (probed 2026-12-15 from the dev machine) |
+|---|---|---|
+| Sophos blog | [Agentic AI framework drives web application attack](https://www.sophos.com/en-us/blog/agentic-ai-framework-drives-web-application-attack) | **Unreachable.** `www.sophos.com` timed out for every URL tried, the article included; `news.sophos.com/en-us/feed/` 301s to `www.sophos.com/blog/en-us/feed/`, which also times out. Likely bot protection, so a runner may fare no better. |
+| MSRC Security Update Guide | [CVE-2026-142748](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748) | `https://api.msrc.microsoft.com/update-guide/rss`: 200, RSS 2.0, but **5,944 items** (every CVE, not just the last 14 days). |
+| AWS Security Blog | [aws.amazon.com/blogs/security](https://aws.amazon.com/blogs/security/) | `https://aws.amazon.com/blogs/security/feed/`: 200, RSS, current posts. |
+
+Decisions to make before the prompt changes
+
+- **Sophos:** find a reachable feed from a GitHub runner (one test dispatch), or drop it and record
+  why. Don't let the agent scrape a site that refuses automated clients.
+- **MSRC volume:** the agent must not read 5,944 entries. Filter to the 14-day window, then keep only
+  Critical, exploited or publicly disclosed CVEs in Azure, AI or developer-platform products.
+  Present them as one rollup story, not one story per CVE.
+- **Lens:** the digest is "Azure + AI architecture first". AWS Security is off that lens unless the
+  item is cross-cloud or AI/agent security (e.g. MCP, agent identity). Cap it like the other
+  "industry signal" sources (<= 3, and likely <= 1).
+- **Allocation:** decide whether MSRC counts toward the >= 8 Azure/Microsoft floor. Today the floor
+  is "the first five feeds".
+
+Acceptance
+
+- `.github/workflows/weekly-ai-digest.md`: feeds added to §1, the curation rules above added to §2,
+  and the new domains added to `network.allowed` (`api.msrc.microsoft.com`, `msrc.microsoft.com`,
+  `aws.amazon.com`, and a Sophos host if one is reachable). Recompiled with `gh aw compile`
+  (0 errors / 0 warnings); `.md` + `.lock.yml` (+ `actions-lock.json` if changed) committed together.
+- A dispatch run's PR body lists each new feed as fetched or failed, with the reason.
+- The digest carries at least one `security` story from a new source, or the PR body says why none
+  qualified. Observed, not assumed.
+
 ---
 
 # Revision History
@@ -466,3 +506,4 @@ Acceptance
 | 1.17 | 2026-12-05 | **FAD-015 added: the weekly run repeated 5 W48 stories in W49.** A 14-day window on a weekly schedule always overlaps, and the prompt never said what was published; it now excludes every URL in `docs/data/digest-*.json`, allows a documented shortfall below 15, and checks both in preflight. W49 deduplicated by hand in PR #43. In progress until a scheduled run is observed clean |
 | 1.18 | 2026-12-15 | **FAD-013 in progress: `digest-watchdog.yml`.** A missed/failed run or a `digest` PR open over 24 h opens a `digest-watchdog` issue assigned to the owner; it closes itself when healthy. Scope widened to pending PRs: W48–W50 all ran, but sat 1–11 days unmerged. Logic dry-run against the live repo (healthy → no issue; thresholds forced → stale + PR #47 reported); the forced-alert dispatch after merge is the remaining acceptance line |
 | 1.19 | 2026-12-15 | FAD-013: PR #49 merged; the notification path observed on GitHub (forced alert opened issue #50 assigned to the owner, a healthy check closed it). Stays in progress until a real stale-run or pending-PR alert fires |
+| 1.20 | 2026-12-15 | **FAD-016 added: security sources** (Sophos, MSRC Security Update Guide, AWS Security Blog). Feeds probed: AWS and MSRC respond (MSRC has 5,944 items, so it needs filtering); Sophos times out for automated clients. Records the open decisions on lens, allocation and network allowlist |
