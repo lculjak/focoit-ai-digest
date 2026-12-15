@@ -1,10 +1,10 @@
 # Pending Improvements — focoit-ai-digest
 
-Version: 1.17
+Version: 1.18
 
 Status: Open
 
-Date: 2026-12-05
+Date: 2026-12-15
 
 ---
 
@@ -357,7 +357,7 @@ gave an **empty** set: *"No files to validate"*, exit 0, and gitleaks never ran.
 
 ## FAD-013 — A failed weekly run must reach a human
 
-Status: Open — raised 2026-10-05 by FAD-010.
+Status: In progress — `digest-watchdog.yml` on `feat/fad-013-digest-watchdog`; Done when a forced alert is observed opening the issue and a healthy check closing it.
 
 Priority: Medium
 
@@ -373,6 +373,18 @@ Acceptance
 - A failed scheduled run produces something a human sees without going looking: an issue on failure,
   a notification, or a staleness check on the site's last-updated date. Choose and record why.
 - Proven by a deliberately failed run (observed, not assumed).
+
+Chosen (2026-12-15): **an issue, not a staleness banner.** `.github/workflows/digest-watchdog.yml`
+(plain Action, no gh-aw compile) opens one `digest-watchdog` issue assigned to the owner, which
+GitHub delivers by email and mobile push, and closes it once all checks pass. It fires when:
+
+- no successful digest run in the last **8 days**, or the latest run ended other than `success`;
+- a `digest` PR has been open over **24 h**. Widened from "failed run" after W48–W50: every run
+  succeeded, but the PRs sat 1–11 days unmerged, and an unmerged digest publishes nothing.
+
+Triggers: Tue + Thu 12:00 UTC, right after every digest run (`workflow_run`), and
+`workflow_dispatch` with `force_alert` to prove the path. 8 days, not 7: GitHub has started the
+Monday 11:05 cron 6–21 h late (W51 started Tue 08:28), so 7 days would false-alarm.
 
 ## FAD-014 — Adopt the playbook's `AGENTS.md` layout
 
@@ -445,3 +457,4 @@ Acceptance
 | 1.15 | 2026-10-29 | FAD-014 filed: adopt the playbook's `AGENTS.md` layout (PI-136); `CLAUDE.md` now imports it. |
 | 1.16 | 2026-10-29 | FAD-014 ✅ Done: PR [#34](https://github.com/lculjak/focoit-ai-digest/pull/34) merged; `AGENTS.md` holds the instructions and `CLAUDE.md` imports it. |
 | 1.17 | 2026-12-05 | **FAD-015 added: the weekly run repeated 5 W48 stories in W49.** A 14-day window on a weekly schedule always overlaps, and the prompt never said what was published; it now excludes every URL in `docs/data/digest-*.json`, allows a documented shortfall below 15, and checks both in preflight. W49 deduplicated by hand in PR #43. In progress until a scheduled run is observed clean |
+| 1.18 | 2026-12-15 | **FAD-013 in progress: `digest-watchdog.yml`.** A missed/failed run or a `digest` PR open over 24 h opens a `digest-watchdog` issue assigned to the owner; it closes itself when healthy. Scope widened to pending PRs: W48–W50 all ran, but sat 1–11 days unmerged. Logic dry-run against the live repo (healthy → no issue; thresholds forced → stale + PR #47 reported); the forced-alert dispatch after merge is the remaining acceptance line |

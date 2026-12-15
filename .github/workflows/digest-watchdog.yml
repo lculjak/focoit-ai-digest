@@ -1,0 +1,111 @@
+name: Digest Watchdog
+
+# FAD-013: a digest that silently stops, or sits unmerged, must reach a human.
+# Opens (or comments on) one `digest-watchdog` issue assigned to the repo owner when:
+#   - no successful weekly digest run in the last STALE_HOURS, or the latest run failed;
+#   - a `digest` PR has been open longer than PR_PENDING_HOURS.
+# Closes that issue once everything is healthy again. Plain Action (not gh-aw): no compile step.
+
+on:
+  schedule:
+    - cron: "0 12 * * 2"   # Tue 12:00 UTC: after Monday's run (GitHub often starts it hours late)
+    - cron: "0 12 * * 4"   # Thu 12:00 UTC: reminder if the PR is still unmerged
+  workflow_run:
+    workflows: ["Weekly Focoit AI & Cloud Digest"]
+    types: [completed]     # immediate alert when a run fails
+  workflow_dispatch:
+    inputs:
+      force_alert:
+        description: "Raise the alert even if healthy (to test the notification path)"
+        type: boolean
+        default: false
+
+permissions:
+  actions: read
+  issues: write
+  pull-requests: read
+
+concurrency:
+  group: digest-watchdog
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  DIGEST_WORKFLOW: weekly-ai-digest.lock.yml
+  STALE_HOURS: "192"        # 8 days: one weekly cycle plus a day of GitHub schedule lag
+  PR_PENDING_HOURS: "24"
+  LABEL: digest-watchdog
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check digest freshness and pending PRs
+        env:
+          FORCE_ALERT: ${{ inputs.force_alert || false }}
+          OWNER: ${{ github.repository_owner }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          now=$(date -u +%s)
+          problems=""
+
+          # 1. Freshness: last successful run, and the latest run's outcome.
+          last_ok=$(gh run list --workflow "$DIGEST_WORKFLOW" --status success -L 1 \
+                      --json createdAt,url -q '.[0] | "\(.createdAt) \(.url)"' || true)
+          if [ -z "$last_ok" ] || [ "$last_ok" = "null null" ]; then
+            problems+="- :x: **No successful digest run found** for \`$DIGEST_WORKFLOW\`."$'\n'
+          else
+            ok_at=${last_ok%% *}; ok_url=${last_ok#* }
+            age_h=$(( (now - $(date -u -d "$ok_at" +%s)) / 3600 ))
+            if [ "$age_h" -gt "$STALE_HOURS" ]; then
+              problems+="- :hourglass: **Digest is stale:** last successful run was ${age_h}h ago ($ok_at), limit ${STALE_HOURS}h. [Run]($ok_url)"$'\n'
+            fi
+          fi
+
+          latest=$(gh run list --workflow "$DIGEST_WORKFLOW" -L 1 \
+                     --json status,conclusion,createdAt,url \
+                     -q '.[0] | "\(.status) \(.conclusion) \(.createdAt) \(.url)"' || true)
+          read -r l_status l_concl l_at l_url <<< "${latest:-none none none none}"
+          if [ "$l_status" = "completed" ] && [ "$l_concl" != "success" ] && [ "$l_concl" != "skipped" ]; then
+            problems+="- :x: **Latest digest run ended \`$l_concl\`** ($l_at). [Run]($l_url)"$'\n'
+          fi
+
+          # 2. Pending digest PRs.
+          while IFS=$'\t' read -r num created title url; do
+            [ -z "$num" ] && continue
+            age_h=$(( (now - $(date -u -d "$created" +%s)) / 3600 ))
+            if [ "$age_h" -gt "$PR_PENDING_HOURS" ]; then
+              problems+="- :inbox_tray: **PR #$num waiting to merge for ${age_h}h:** [$title]($url)"$'\n'
+            fi
+          done < <(gh pr list --label digest --state open \
+                     --json number,createdAt,title,url \
+                     -q '.[] | [.number, .createdAt, .title, .url] | @tsv')
+
+          if [ "$FORCE_ALERT" = "true" ]; then
+            problems+="- :test_tube: Forced alert (manual \`force_alert\` dispatch): testing the notification path."$'\n'
+          fi
+
+          issue=$(gh issue list --label "$LABEL" --state open -L 1 --json number -q '.[0].number // empty')
+
+          if [ -n "$problems" ]; then
+            body=$(printf '@%s the weekly digest needs attention:\n\n%s\nChecked by [Digest Watchdog](%s) on %s UTC. This issue closes itself when all checks pass.\n' \
+                     "$OWNER" "$problems" "$RUN_URL" "$(date -u '+%Y-%m-%d %H:%M')")
+            echo "$body" >> "$GITHUB_STEP_SUMMARY"
+            if [ -n "$issue" ]; then
+              gh issue comment "$issue" --body "$body"
+              echo "Commented on issue #$issue"
+            else
+              gh label create "$LABEL" --color B60205 \
+                --description "Weekly digest missed, failed, or awaiting merge" --force
+              gh issue create --title "Digest watchdog: weekly digest needs attention" \
+                --label "$LABEL" --assignee "$OWNER" --body "$body"
+            fi
+          else
+            echo "All checks passed." >> "$GITHUB_STEP_SUMMARY"
+            if [ -n "$issue" ]; then
+              gh issue close "$issue" --comment "All clear: digest is fresh and no digest PR is pending. ([check]($RUN_URL))"
+              echo "Closed issue #$issue"
+            fi
+          fi
