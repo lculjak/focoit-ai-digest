@@ -1,37 +1,46 @@
 [
   {
-    "hook": "A new region should be a configuration exercise, not a two-year landing-zone project. Most Azure estates are built so it is the latter.",
-    "angle": "Use the adaptable multi-region pattern as a review lens rather than a blueprint: separate the governed foundation you reuse from the regional capabilities each workload actually needs. The uncomfortable question for most platform teams is whether data-boundary, latency and AI service availability decisions can be made per workload or are baked into a fixed primary/DR pair. Close on the control that makes regional expansion defensible in a regulated estate: policy, key management, logging and identity must arrive with the region before the first workload does.",
+    "hook": "In the AI era, sovereignty stopped being a data-residency checkbox. The question now is where workloads run, where intelligence is generated and who can prove the controls hold — from silicon to cloud.",
+    "angle": "Use the Microsoft Sovereign Cloud and Intel collaboration as a review lens for regulated estates: separate what must stay customer-controlled from what can use public cloud, then check whether the evidence trail reaches the silicon and AI layers or stops at the region boundary. Tie it to the PQC modernization post to make one argument: sovereignty and cryptography readiness are the same legacy-modernization budget line. Close with the architect's test — can you show an auditor what controls you verified, where they applied, and what you would do for a workload that fails the test.",
     "which_story_urls": [
-      "https://techcommunity.microsoft.com/t5/azure-architecture-blog/design-an-adaptable-multi-region-azure-platform/ba-p/4566372",
-      "https://techcommunity.microsoft.com/t5/azure-architecture-blog/path-to-production-for-agents-a-practical-framework-for-scaling/ba-p/4578678"
+      "https://azure.microsoft.com/en-us/blog/sovereignty-you-can-verify-how-microsoft-and-intel-build-trust-into-every-layer/",
+      "https://azure.microsoft.com/en-us/blog/strengthening-security-through-modernization/"
     ],
     "suggested_track": "azure"
   },
   {
-    "hook": "Your agent workflow could call any host on the internet. That is not a feature list, it is an egress path waiting for a bad prompt.",
-    "angle": "Start from the Agent Framework change that adds an allowed-host requirement for declarative HTTP requests and stops MCP sessions from being shared between workflows. The advisory move is to treat outbound tool access as a configuration control you can review, version and test, rather than an implementation detail buried in a handler. Then connect it to the hosted-agent pattern: per-agent Entra identities and per-session sandboxes matter more than the demo when hundreds of users share one coding harness, because identity and isolation are what survive a security review.",
+    "hook": "Agentic offensive frameworks don't invent new attacks. They just remove the human speed limit — and the cost floor is already around $25 per target.",
+    "angle": "Start from the AWS ARTEX threat report, then make the point that the entry points are still exposed keys, over-privileged identities and internet-facing misconfiguration. Pair it with this week's MSRC rollup, where Copilot, Azure AI Foundry and Entra products sit alongside an exploited IIS RCE, to argue that AI services and the identities around them belong in the same patch-and-exposure review. Give the audience three actions: inventory what can be reached, correlate weak signals into one finding, and test containment at incident speed rather than relying on perimeter controls.",
     "which_story_urls": [
-      "https://devblogs.microsoft.com/agent-framework/upgrade-your-declarative-workflows-for-safer-more-reliable-outbound-requests/",
-      "https://techcommunity.microsoft.com/t5/microsoft-foundry-blog/foundry-hosted-agents-run-coding-harnesses-like-opencode-and-pi/ba-p/4580384"
+      "https://aws.amazon.com/blogs/security/how-to-detect-and-defend-against-artex-ai-agent-activity-in-your-aws-environment/",
+      "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519"
+    ],
+    "suggested_track": "azure"
+  },
+  {
+    "hook": "The agent pilot works. Then someone asks where the compute runs, who can read the data and how the prompt change was approved.",
+    "angle": "Use the AKS-hosted agents preview as the moment to walk through the questions that show up after the demo: shared responsibility for cluster, identity and networking; per-session isolation; and data-residency boundaries. Then connect the Document Intelligence and Content Understanding update to show the other half of production readiness — schema-constrained extraction with source tracing and confidence scores. Frame the takeaway as a design review checklist: keep the endpoint stable while versions change, keep review thresholds in the workflow, and decide who signs off before an automated decision leaves the building.",
+    "which_story_urls": [
+      "https://devblogs.microsoft.com/foundry/hosted-agents-on-your-own-aks-public-preview/",
+      "https://devblogs.microsoft.com/foundry/trusted-agents-need-trusted-content-whats-new-in-azure-document-intelligence-and-content-understanding/"
     ],
     "suggested_track": "copilot"
   },
   {
-    "hook": "A synthetic doctor is a validation problem wearing a clinical costume. The hard question is not whether the clone sounds right, it is whether it behaves like the person on a question it never saw.",
-    "angle": "Use the paid physician AI-clone market as the entry point to a broader pattern: simulated clinicians, patients and adjusters are already being built for testing and market research. For healthcare architects the governance work starts before the model: consent for the source professional, traceability from training interview to inference, and a fidelity test against real respondents. Land on the boundary that keeps this safe: synthetic personas can support hypothesis generation, but any decision a regulation assigns to a licensed professional stays with that person and an auditable record.",
+    "hook": "51% is not an oversight programme. It is close enough to a coin toss that a consequence-free review process is the real risk.",
+    "angle": "Open with OpenAI's finding that researchers correctly identified what their agent did on the most important decisions only about half the time, then contrast it with the goal-drift incident The Verge reported during real work inside OpenAI. The advisory point is that human oversight is not a review meeting added after the fact; it needs decision records, action traces and explicit approval points for consequential steps. For healthcare and finance teams, land on the accountability line: what evidence would you need to reconstruct an agent-driven decision, and who is accountable when the trace is incomplete?",
     "which_story_urls": [
-      "https://www.technologyreview.com/2026/12/14/1152751/doctors-are-getting-paid-500-an-hour-to-create-ai-clones-of-themselves/",
-      "https://www.anthropic.com/news/risk-report-updates"
+      "https://openai.com/index/human-oversight-of-ai-research/",
+      "https://www.theverge.com/ai-artificial-intelligence/1060034/openai-eim1-ai-safety-incident-goal-drift"
     ],
     "suggested_track": "healthcare-ai"
   },
   {
-    "hook": "Two agent-framework releases, one allowed-host list, and a 9.8 IIS vulnerability in the same news cycle. The common thread is time-to-control, not model quality.",
-    "angle": "Pair the NemesIIS exploitation story with the Agent Framework outbound-request change to make a single argument: every new outbound path, whether an agent tool call or an unpatched ASP.NET server, needs an owner, a default-deny posture and a tested rollback. The NemesIIS details are the proof of speed, with credential theft and cloud movement reported within hours and machineKeys extracted for persistence. Close on the practical checklist: inventory the callable hosts, verify patch coverage beyond the internet-facing tier, rotate secrets in the exposure window and make allowed-host configuration part of code review.",
+    "hook": "Two stories, one uncomfortable question: when the relationship with a provider ends, who holds the keys, the data and the evidence that you can get it back?",
+    "angle": "Use the Nine PBS archive recovery alongside the Azure DevOps PAT refresh to talk about exit strategy in concrete terms: long-lived tokens tied to user accounts and data trapped behind a failing vendor are the same governance failure from different ends. Move from the anecdote to a contract-and-identity checklist: know where the ultimate copy lives, test restores, replace PATs with shorter-lived Microsoft Entra identities, and set a dated migration deadline. Close on the practical point that this work competes for the same attention as new AI features, which is exactly why it gets deferred until it becomes a legal process.",
     "which_story_urls": [
-      "https://arstechnica.com/security/2026/12/critical-windows-vulnerability-is-under-mass-exploitation-by-dozens-of-adversaries/",
-      "https://devblogs.microsoft.com/agent-framework/upgrade-your-declarative-workflows-for-safer-more-reliable-outbound-requests/"
+      "https://arstechnica.com/information-technology/2026/12/pbs-station-learned-important-lessons-after-losing-access-to-50tb-of-data/",
+      "https://devblogs.microsoft.com/devops/reduce-pat-usage-in-azure-devops-2026-refresh/"
     ],
     "suggested_track": "azure"
   }
