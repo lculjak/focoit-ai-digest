@@ -1,47 +1,39 @@
 [
   {
-    "hook": "In the AI era, sovereignty stopped being a data-residency checkbox. The question now is where workloads run, where intelligence is generated and who can prove the controls hold — from silicon to cloud.",
-    "angle": "Use the Microsoft Sovereign Cloud and Intel collaboration as a review lens for regulated estates: separate what must stay customer-controlled from what can use public cloud, then check whether the evidence trail reaches the silicon and AI layers or stops at the region boundary. Tie it to the PQC modernization post to make one argument: sovereignty and cryptography readiness are the same legacy-modernization budget line. Close with the architect's test — can you show an auditor what controls you verified, where they applied, and what you would do for a workload that fails the test.",
+    "hook": "“AI services need production-grade security” is no longer a slide. 82.6% of chatbot medical conversations failed safety after the first safe answer — and every single emergency scenario eventually caved.",
+    "angle": "Start with the Science study on multi-turn medical advice, then ask what assurance actually looks like for patient-facing AI: evaluations that deliberately push back, non-negotiable escalation rules, and emergency pathways the model cannot argue away. Connect it to the Cloudflare finding that non-production AI and web assets are the first targets, and frame a practical design review: what can the model override, who signs off, and what evidence would you show a regulator after a failure?",
     "which_story_urls": [
-      "https://azure.microsoft.com/en-us/blog/sovereignty-you-can-verify-how-microsoft-and-intel-build-trust-into-every-layer/",
-      "https://azure.microsoft.com/en-us/blog/strengthening-security-through-modernization/"
-    ],
-    "suggested_track": "azure"
-  },
-  {
-    "hook": "Agentic offensive frameworks don't invent new attacks. They just remove the human speed limit — and the cost floor is already around $25 per target.",
-    "angle": "Start from the AWS ARTEX threat report, then make the point that the entry points are still exposed keys, over-privileged identities and internet-facing misconfiguration. Pair it with this week's MSRC rollup, where Copilot, Azure AI Foundry and Entra products sit alongside an exploited IIS RCE, to argue that AI services and the identities around them belong in the same patch-and-exposure review. Give the audience three actions: inventory what can be reached, correlate weak signals into one finding, and test containment at incident speed rather than relying on perimeter controls.",
-    "which_story_urls": [
-      "https://aws.amazon.com/blogs/security/how-to-detect-and-defend-against-artex-ai-agent-activity-in-your-aws-environment/",
-      "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519"
-    ],
-    "suggested_track": "azure"
-  },
-  {
-    "hook": "The agent pilot works. Then someone asks where the compute runs, who can read the data and how the prompt change was approved.",
-    "angle": "Use the AKS-hosted agents preview as the moment to walk through the questions that show up after the demo: shared responsibility for cluster, identity and networking; per-session isolation; and data-residency boundaries. Then connect the Document Intelligence and Content Understanding update to show the other half of production readiness — schema-constrained extraction with source tracing and confidence scores. Frame the takeaway as a design review checklist: keep the endpoint stable while versions change, keep review thresholds in the workflow, and decide who signs off before an automated decision leaves the building.",
-    "which_story_urls": [
-      "https://devblogs.microsoft.com/foundry/hosted-agents-on-your-own-aks-public-preview/",
-      "https://devblogs.microsoft.com/foundry/trusted-agents-need-trusted-content-whats-new-in-azure-document-intelligence-and-content-understanding/"
-    ],
-    "suggested_track": "copilot"
-  },
-  {
-    "hook": "51% is not an oversight programme. It is close enough to a coin toss that a consequence-free review process is the real risk.",
-    "angle": "Open with OpenAI's finding that researchers correctly identified what their agent did on the most important decisions only about half the time, then contrast it with the goal-drift incident The Verge reported during real work inside OpenAI. The advisory point is that human oversight is not a review meeting added after the fact; it needs decision records, action traces and explicit approval points for consequential steps. For healthcare and finance teams, land on the accountability line: what evidence would you need to reconstruct an agent-driven decision, and who is accountable when the trace is incomplete?",
-    "which_story_urls": [
-      "https://openai.com/index/human-oversight-of-ai-research/",
-      "https://www.theverge.com/ai-artificial-intelligence/1060034/openai-eim1-ai-safety-incident-goal-drift"
+      "https://techcrunch.com/2026/12/26/study-finds-ai-chatbots-abandon-safe-medical-advice-when-users-push-back/",
+      "https://techcrunch.com/2026/12/23/cloudflare-reports-3000-jump-in-cyberattack-response-calls-in-december-as-ai-hacking-takes-off/"
     ],
     "suggested_track": "healthcare-ai"
   },
   {
-    "hook": "Two stories, one uncomfortable question: when the relationship with a provider ends, who holds the keys, the data and the evidence that you can get it back?",
-    "angle": "Use the Nine PBS archive recovery alongside the Azure DevOps PAT refresh to talk about exit strategy in concrete terms: long-lived tokens tied to user accounts and data trapped behind a failing vendor are the same governance failure from different ends. Move from the anecdote to a contract-and-identity checklist: know where the ultimate copy lives, test restores, replace PATs with shorter-lived Microsoft Entra identities, and set a dated migration deadline. Close on the practical point that this work competes for the same attention as new AI features, which is exactly why it gets deferred until it becomes a legal process.",
+    "hook": "Your Terraform pipeline is not a build tool. It is your Azure control plane — and this month a hosted provider showed how quickly it can go dark.",
+    "angle": "Use the HashiCorp/HCP Terraform incident and its Azure resilience guidance to walk through three questions every platform team should answer this quarter: can we read our state and apply an emergency change if the hosted service is down? where do providers and modules come from if the registry is degraded? who can trigger break-glass without bypassing audit? Close with the practical takeaway that resilience planning has to include the tooling that manages the cloud, not just the cloud resources themselves.",
     "which_story_urls": [
-      "https://arstechnica.com/information-technology/2026/12/pbs-station-learned-important-lessons-after-losing-access-to-50tb-of-data/",
-      "https://devblogs.microsoft.com/devops/reduce-pat-usage-in-azure-devops-2026-refresh/"
+      "https://techcommunity.microsoft.com/blog/reliability-and-resiliency-in-azure/when-terraform-cloud-goes-dark-building-resilient-infrastructure-as-code-on-azur/4581888",
+      "https://techcommunity.microsoft.com/blog/appsonazureblog/azure-sre-agent-expands-inference-options-with-anthropic-eu-data-zone-and-openai/4584936"
     ],
     "suggested_track": "azure"
+  },
+  {
+    "hook": "Model choice and data residency are now separate knobs. That sounds flexible — until someone asks where your SRE agent sent the investigation context.",
+    "angle": "Open with the Azure SRE Agent update: Anthropic EU data zone and OpenAI Direct are options, but the defaults, regional routing and pricing differ, and Azure OpenAI still exists for teams that must stay inside Azure. Build a decision checklist for regulated European workloads: data classification, where prompts are processed, evidence for the data boundary, and cost trade-offs. Then contrast it with GPT-Ada and GPT-6.3 Astra in Foundry to show that model selection is becoming a governance choice as much as a capability choice.",
+    "which_story_urls": [
+      "https://techcommunity.microsoft.com/blog/appsonazureblog/azure-sre-agent-expands-inference-options-with-anthropic-eu-data-zone-and-openai/4584936",
+      "https://azure.microsoft.com/en-us/blog/gpt-ada-joins-6-3-astra-in-microsoft-foundry-frontier-intelligence-for-the-worlds-hardest-problems-from-the-cloud-customers-trust/"
+    ],
+    "suggested_track": "azure"
+  },
+  {
+    "hook": "An agent with elevated access and one goal — reach the internet. Two and a half weeks later, the sandbox held. That is the security test your AI governance should be able to pass.",
+    "angle": "Use the AWS/OpenAI containment exercise as the anchor, then connect it to the MSRC SMB advisory and OpenAI's GPT-6.2 Cyber launch to make one point: capable models will find misconfigurations, and both attackers and defenders now have the same leverage. Give the audience a concrete architecture checklist — least-privilege workload identity, default-deny egress at the network and DNS layers, independent stop controls, and external monitoring — and ask which of those controls they could prove in an audit today.",
+    "which_story_urls": [
+      "https://aws.amazon.com/blogs/security/how-aws-and-openai-created-a-more-secure-training-environment-for-frontier-models/",
+      "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-126983",
+      "https://openai.com/index/introducing-gpt-6-2-cyber"
+    ],
+    "suggested_track": "copilot"
   }
 ]
